@@ -343,7 +343,7 @@ lv_obj_t *page_home_create(void)
 
     lv_obj_t *var_lbl = lv_label_create(shell);
 #if BSP_HAS_DPS368
-    lv_label_set_text(var_lbl, "Secure Edge AI Kit");
+    lv_label_set_text(var_lbl, "Zephyr Developer Preview");
 #elif BSP_HAS_CAPSENSE
     lv_label_set_text(var_lbl, "Eva Kit");
 #else

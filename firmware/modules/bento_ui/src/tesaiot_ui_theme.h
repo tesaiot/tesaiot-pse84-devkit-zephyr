@@ -181,6 +181,6 @@
  *
  * Tagline shown after the "BENTO ◉⦿" wordmark on the Home hero.
  *******************************************************************************/
-    #define HOME_BRAND_TAGLINE  "Playground : Make Anything."
+    #define HOME_BRAND_TAGLINE  "BSP + UI for PSOC Edge"
 
 #endif /* TESAIOT_UI_THEME_H */
