@@ -153,7 +153,9 @@ jobs:
           cd "$WEST_TOP"
           rc=0
           for d in builds/kit-s/zephyr builds/kit-nsr/zephyr builds/kit-m55/app_cm55/zephyr; do
-            if grep -qi tesaiot "$d/zephyr.dts"; then
+            # Drop comments first: they hold source paths, and the checkout
+            # directory itself is named tesaiot-*.
+            if sed 's@/\*.*\*/@@g' "$d/zephyr.dts" | grep -qiE 'tesa,|tesaiot'; then
               echo "::error::shield nodes reached the bare-kit devicetree: $d/zephyr.dts"
               rc=1
             fi
