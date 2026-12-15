@@ -1,25 +1,55 @@
-# Zephyr BSP + UI for PSOC Edge (Developer Preview)
+<div align="center">
+
+# Zephyr BSP + UI for PSOC Edge
+
+**Zephyr on the TESAIoT Dev Kit: display, touch, sensors and Wi-Fi**
+
+![Developer Preview](https://img.shields.io/badge/status-Developer%20Preview-b84406)
+[![Zephyr v4.5.0](https://img.shields.io/badge/Zephyr-v4.5.0-101218)](https://docs.zephyrproject.org/4.5.0/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-101218)](LICENSE)
 
 [ภาษาไทย](README.th.md)
 
-Zephyr RTOS firmware for the PSOC Edge E84: a MIPI-DSI display, touch, an LVGL
-user interface, sensors and Wi-Fi. It builds with `west` and the Zephyr SDK; no
-ModusToolbox project is needed.
+<img src="docs/assets/tesaiot-dev-kit.webp" alt="TESAIoT Dev Kit" width="640">
 
-This is a preview for developers. It is not a product release, and several
-features do not work yet. Read the status table before you plan around it.
+</div>
 
-For the ModusToolbox + FreeRTOS SDK, see
-[tesaiot-pse84-devkit-sdk](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk).
+## What this is
 
-## Boards
+Infineon's PSOC Edge E84 has three Arm cores and drives a 4.3" touch display.
+Zephyr supports the chip but not this display, so this repository adds the missing
+parts: display and touch drivers, a three-image boot, Dev Kit board support and an
+LVGL user interface. It builds with `west` and the Zephyr SDK. No ModusToolbox
+project is needed.
+
+This is a **Developer Preview**. Read [Status](#status) before you plan work on it.
 
 | Board | Build option |
 |---|---|
 | TESAIoT Dev Kit (KIT_PSE84_AI on the QWA309 base board) | default |
 | KIT_PSE84_AI with the Waveshare 4.3" DSI display | `--kit` |
 
-Zephyr is pinned to v4.5.0.
+## Is this the right repository?
+
+| | This repository | [TESAIoT Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
+|---|---|---|
+| Best for | Zephyr users, driver and BSP work | Teaching, prototypes, products |
+| Built on | Zephyr, `west` | ModusToolbox, FreeRTOS |
+| Edge AI, MicroPython, OPTIGA | Not yet | Available |
+| Ready-made firmware | No, build it yourself | Yes |
+
+## What you get
+
+- **Display and touch on Zephyr.** Drivers for the MIPI-DSI panel and its touch controller, with source.
+- **A three-image boot.** CM33 secure, CM33 non-secure and CM55, built by one command.
+- **Two boards from one source tree.** The Dev Kit is a Zephyr shield on top of the bare kit.
+- **The UI on your computer.** The same UI source runs in a window, with no board.
+- **Bring-up notes.** [KNOWHOW.md](KNOWHOW.md) records the hardware problems we hit and how we fixed them.
+
+<div align="center">
+<img src="docs/assets/home-screen.png" alt="Home screen on the TESAIoT Dev Kit" width="560">
+<br><sub>The Home screen, captured from a TESAIoT Dev Kit</sub>
+</div>
 
 ## Status
 
@@ -37,8 +67,7 @@ but was last run on hardware with an earlier Zephyr version.
 | Bluetooth LE | **Not working** |
 | OPTIGA Trust M (HSM page) | **Not working.** The page opens and says "NOT CONNECTED" |
 | BentoClaw page (bare kit) | Layout only, no data |
-| MicroPython | Separate experimental build, not part of these images |
-| BENTO IDE "Program to Device" | **Not supported**, in MicroPython or C. The unfinished Playground page is off by default |
+| Edge AI on the NPU, MicroPython, BENTO IDE "Program to Device" | Not included. Use the [Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
 | USB host, over-the-air update | Not included |
 | CapSense, CAN, header UART / PWM / GPIO, storage on RRAM | Builds, not tested on hardware |
 
@@ -47,7 +76,7 @@ CM33 non-secure core, which runs Wi-Fi, come from a fixed seed and are
 predictable. The CM55 uses the hardware random number generator. Secure boot
 checks the image format and hash only; no signing key is used.
 
-## Build
+## Quick start
 
 You need Python 3.12 or newer, Git, and Zephyr's
 [host tools](https://docs.zephyrproject.org/4.5.0/develop/getting_started/index.html#install-dependencies)
@@ -97,15 +126,36 @@ dark, unplug the board and plug it in again.
 ## Try the UI without a board
 
 ```sh
+./sim/sim.sh setup     # once
 ./sim/sim.sh window
 ```
 
-This needs Docker. See [sim/README.md](sim/README.md).
+This needs Docker. Sensor values and Wi-Fi networks are simulated. See
+[sim/README.md](sim/README.md).
 
-## More
+## How it fits together
+
+| Image | Core | Job |
+|---|---|---|
+| `app_cm33_s` | Cortex-M33 Secure | Boots first, sets memory and peripheral access, starts the rest |
+| `app_cm33_nsr` | Cortex-M33 Non-secure | Wi-Fi, and the clock from the internet |
+| `app_cm55` | Cortex-M55 | Display, touch, user interface, sensors |
+
+The Wi-Fi core and the UI core exchange messages through shared memory.
+
+| Folder | Contents |
+|---|---|
+| `firmware/app_*` | The three images and the simulator |
+| `firmware/modules/bento_ui` | User interface pages |
+| `firmware/drivers`, `firmware/boards` | Drivers and the Dev Kit shield |
+| `firmware/scripts` | Set up, build, flash, test |
+| `docs` | The project web page |
+
+## Documentation
 
 - [firmware/README.md](firmware/README.md): architecture, debugging, testing
-- [KNOWHOW.md](KNOWHOW.md): hardware problems found during bring-up, and fixes
+- [firmware/docs/TROUBLESHOOTING.md](firmware/docs/TROUBLESHOOTING.md): when something goes wrong
+- [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md): Dev Kit pins and buses
 - [firmware/docs/UPSTREAM_ISSUES.md](firmware/docs/UPSTREAM_ISSUES.md): Zephyr issues this code works around
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 

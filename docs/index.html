@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zephyr BSP + UI for PSOC Edge · TESAIoT Dev Kit</title>
+<meta name="description" content="Zephyr RTOS drivers, three-image boot and an LVGL touch interface for the TESAIoT Dev Kit and KIT_PSE84_AI. Developer Preview.">
+<meta property="og:title" content="Zephyr BSP + UI for PSOC Edge (Developer Preview)">
+<meta property="og:description" content="Zephyr v4.5.0 on the TESAIoT Dev Kit: display, touch, sensors and Wi-Fi.">
+<meta property="og:image" content="https://tesaiot.github.io/tesaiot-pse84-devkit-zephyr/assets/tesaiot-dev-kit.webp">
+<link rel="icon" type="image/png" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@500;600&amp;family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>
+(function(){var q=(location.search.match(/[?&]lang=(th|en)/)||[])[1],s=null;try{s=localStorage.getItem("bento:lang")}catch(e){}
+document.documentElement.lang=q||(s==="th"||s==="en"?s:/^th/i.test(navigator.language)?"th":"en")})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="th" lang="th">ข้ามไปยังเนื้อหา</span><span class="en" lang="en">Skip to content</span></a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="#main"><span>TESA<b>IoT</b> Zephyr</span></a>
+<nav aria-label="Main">
+<a href="#status"><span class="th" lang="th">สถานะ</span><span class="en" lang="en">Status</span></a>
+<a href="#start"><span class="th" lang="th">เริ่มใช้งาน</span><span class="en" lang="en">Get started</span></a>
+<a href="#simulator"><span class="th" lang="th">จำลองหน้าจอ</span><span class="en" lang="en">Simulator</span></a>
+<a href="#choose"><span class="th" lang="th">เลือกชุดพัฒนา</span><span class="en" lang="en">Which kit</span></a>
+<a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr">GitHub</a>
+</nav>
+<button class="lang" type="button" id="lang"><span class="th" lang="en">English</span><span class="en" lang="th">ไทย</span></button>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap hero-grid"><div>
+<span class="tag">Developer Preview</span>
+<h1><span class="th" lang="th">Zephyr บน PSOC Edge <em>พร้อมจอสัมผัส</em></span><span class="en" lang="en">Zephyr on PSOC Edge, <em>touch screen included</em></span></h1>
+<p class="lead th" lang="th">ไดรเวอร์ การบูตสาม image และหน้าจอ LVGL สำหรับ TESAIoT Dev Kit บน Zephyr v4.5.0 ใช้ west กับ Zephyr SDK โดยไม่ต้องสร้างโปรเจกต์ ModusToolbox</p><p class="lead en" lang="en">Drivers, a three-image boot and an LVGL interface for the TESAIoT Dev Kit on Zephyr v4.5.0. It builds with west and the Zephyr SDK; no ModusToolbox project is needed.</p>
+<div class="actions"><a class="btn main" href="#start"><span class="th" lang="th">เริ่มใช้งาน</span><span class="en" lang="en">Get started</span></a><a class="btn" href="#status"><span class="th" lang="th">ดูว่าอะไรใช้ได้แล้ว</span><span class="en" lang="en">See what works</span></a></div>
+</div><img src="assets/tesaiot-dev-kit.webp" width="700" height="466" alt="TESAIoT Dev Kit"></div></section>
+
+<section><div class="wrap">
+<h2><span class="th" lang="th">สาม image แบ่งงานกันตามคอร์</span><span class="en" lang="en">Three images, one job per core</span></h2>
+<p class="intro th" lang="th">แต่ละ image เป็นแอป Zephyr แยกกัน build พร้อมกันได้ด้วยคำสั่งเดียว</p><p class="intro en" lang="en">Each image is its own Zephyr application. One command builds all three.</p>
+<div class="cores">
+<div class="core"><h3>Cortex-M33 Secure</h3><p class="th" lang="th">บูตก่อน ตั้งสิทธิ์หน่วยความจำและอุปกรณ์ แล้วปล่อยคอร์อื่นทำงาน</p><p class="en" lang="en">Boots first, sets memory and peripheral access, then starts the rest</p><code>app_cm33_s</code></div>
+<div class="core"><h3>Cortex-M33 Non-secure</h3><p class="th" lang="th">คุม Wi-Fi และตั้งนาฬิกาจากอินเทอร์เน็ต</p><p class="en" lang="en">Runs Wi-Fi and sets the clock from the internet</p><code>app_cm33_nsr</code></div>
+<div class="core hot"><h3>Cortex-M55</h3><p class="th" lang="th">จอ ระบบสัมผัส หน้าจอ LVGL และเซนเซอร์</p><p class="en" lang="en">Display, touch, the LVGL interface and sensors</p><code>app_cm55</code></div>
+</div>
+<p class="ipc"><span class="th" lang="th">คอร์ M33 Non-secure และ M55 ส่งข้อความหากันผ่านหน่วยความจำร่วม</span><span class="en" lang="en">The M33 Non-secure and M55 cores exchange messages through shared memory</span></p>
+</div></section>
+
+<section id="status"><div class="wrap">
+<h2><span class="th" lang="th">อะไรใช้ได้ <em>และอะไรยังไม่ได้</em></span><span class="en" lang="en">What works, <em>and what does not</em></span></h2>
+<p class="intro th" lang="th">ทดสอบบน TESAIoT Dev Kit กับ Zephyr v4.5.0 เดือนธันวาคม 2026 ส่วน KIT_PSE84_AI ที่ไม่มีบอร์ดฐาน build ผ่าน แต่ยังไม่ได้ทดสอบบนบอร์ดจริงกับรุ่นนี้</p><p class="intro en" lang="en">Tested on the TESAIoT Dev Kit with Zephyr v4.5.0 in December 2026. The KIT_PSE84_AI without the base board builds, but has not been run on this version.</p>
+<div class="scroll"><table><thead><tr><th><span class="th" lang="th">ความสามารถ</span><span class="en" lang="en">Feature</span></th><th><span class="th" lang="th">สถานะ</span><span class="en" lang="en">State</span></th><th><span class="th" lang="th">หมายเหตุ</span><span class="en" lang="en">Note</span></th></tr></thead><tbody>
+<tr><td><span class="th" lang="th">จอ สัมผัส และหน้า Home</span><span class="en" lang="en">Display, touch, Home screen</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
+<tr><td><span class="th" lang="th">เซนเซอร์การเคลื่อนไหว ความดัน อุณหภูมิ ความชื้น</span><span class="en" lang="en">Motion, pressure, temperature, humidity</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
+<tr><td><span class="th" lang="th">เข็มทิศ</span><span class="en" lang="en">Compass</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td><span class="th" lang="th">ถ้าขึ้น --- หลัง flash ให้ถอดสายแล้วเสียบใหม่</span><span class="en" lang="en">If it shows --- after flashing, unplug the board and plug it in again</span></td></tr>
+<tr><td><span class="th" lang="th">ตัวต้านทานปรับค่า สวิตช์ และ RGB matrix</span><span class="en" lang="en">Potentiometers, switches, RGB matrix</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
+<tr><td><span class="th" lang="th">ค้นหาและเชื่อมต่อ Wi-Fi</span><span class="en" lang="en">Wi-Fi scan and connect</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td><span class="th" lang="th">ครั้งแรกหลังเปิดเครื่องอาจต่อไม่ติด ระบบจะลองใหม่เอง</span><span class="en" lang="en">The first attempt after power-up can fail; it retries by itself</span></td></tr>
+<tr><td><span class="th" lang="th">จำรหัสผ่าน Wi-Fi</span><span class="en" lang="en">Saving the Wi-Fi password</span></td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td><span class="th" lang="th">ต้องกรอกใหม่ทุกครั้งที่เปิดเครื่อง</span><span class="en" lang="en">Enter it again after each restart</span></td></tr>
+<tr><td>Bluetooth LE</td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td></td></tr>
+<tr><td><span class="th" lang="th">OPTIGA Trust M (หน้า HSM)</span><span class="en" lang="en">OPTIGA Trust M (HSM page)</span></td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td><span class="th" lang="th">หน้าจอเปิดได้และแสดง NOT CONNECTED</span><span class="en" lang="en">The page opens and says NOT CONNECTED</span></td></tr>
+<tr><td><span class="th" lang="th">CapSense, CAN, UART / PWM / GPIO บนหัวต่อ, การเก็บข้อมูลใน RRAM</span><span class="en" lang="en">CapSense, CAN, header UART / PWM / GPIO, storage on RRAM</span></td><td><span class="state na"><span class="th" lang="th">ยังไม่ได้ทดสอบ</span><span class="en" lang="en">Not tested</span></span></td><td><span class="th" lang="th">build ผ่าน</span><span class="en" lang="en">It builds</span></td></tr>
+<tr><td><span class="th" lang="th">Edge AI บน NPU, MicroPython, BENTO IDE</span><span class="en" lang="en">Edge AI on the NPU, MicroPython, BENTO IDE</span></td><td><span class="state na"><span class="th" lang="th">ไม่มีในรุ่นนี้</span><span class="en" lang="en">Not included</span></span></td><td><span class="th" lang="th">ใช้ Dev Kit SDK แทน</span><span class="en" lang="en">Use the Dev Kit SDK</span></td></tr>
+</tbody></table></div>
+<p class="note th" lang="th"><strong>ความปลอดภัย:</strong> อย่าใช้รุ่นนี้ปกป้องข้อมูลสำคัญ เลขสุ่มบนคอร์ที่คุม Wi-Fi ยังเดาได้ และการบูตยังไม่ได้ใช้กุญแจลงนาม</p><p class="note en" lang="en"><strong>Security:</strong> do not use this preview to protect anything. Random numbers on the Wi-Fi core are predictable, and boot images are not signed with a key.</p>
+</div></section>
+
+<section id="start" class="dark"><div class="wrap">
+<h2><span class="th" lang="th">จาก clone ถึง <em>บอร์ดที่ทำงาน</em></span><span class="en" lang="en">From clone to <em>running board</em></span></h2>
+<p class="intro th" lang="th">ใช้ได้บน Linux และ macOS ต้องมี Python 3.12 ขึ้นไป, Git, CMake, Ninja, dtc และพื้นที่ดิสก์ประมาณ 10 GB รายละเอียดอยู่ใน <a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/README.th.md">README</a></p><p class="intro en" lang="en">For Linux and macOS. You need Python 3.12 or newer, Git, CMake, Ninja, dtc and about 10 GB of disk space. The <a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#readme">README</a> has the details.</p>
+<div class="steps">
+<div><h3><span class="th" lang="th">เตรียม Zephyr และคอมไพเลอร์</span><span class="en" lang="en">Set up Zephyr and the compiler</span></h3><pre tabindex="0">git clone https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr.git
+cd tesaiot-pse84-devkit-zephyr
+python3 -m venv ~/zephyr-venv
+source ~/zephyr-venv/bin/activate
+pip install west
+firmware/scripts/setup_workspace.sh
+(cd ~/zephyr-pse84 &amp;&amp; west sdk install -t arm-zephyr-eabi)</pre></div>
+<div><h3>Build</h3><pre tabindex="0">firmware/scripts/build_tesaiot.sh --sysbuild</pre></div>
+<div><h3>Flash</h3><pre tabindex="0">firmware/scripts/flash_all.sh</pre>
+<p class="note th" lang="th">ต้องติดตั้ง ModusToolbox Programming Tools ของ Infineon เพื่อใช้ OpenOCD การ flash จะเขียนทับเฟิร์มแวร์เดิมบนบอร์ด ให้เก็บไฟล์ที่ต้องการใช้ย้อนกลับไว้ก่อน</p><p class="note en" lang="en">This needs Infineon ModusToolbox Programming Tools for its OpenOCD. Flashing replaces the firmware on the board, so keep a copy of the image you want to go back to.</p></div>
+</div></div></section>
+
+<section id="simulator"><div class="wrap two">
+<div><h2><span class="th" lang="th">ลองหน้าจอ <em>โดยไม่ต้องมีบอร์ด</em></span><span class="en" lang="en">Try the UI <em>without a board</em></span></h2>
+<p class="th" lang="th">โค้ดหน้าจอชุดเดียวกับบนบอร์ดเปิดเป็นหน้าต่างบนคอมพิวเตอร์ได้ ใช้เมาส์แทนนิ้ว ส่วนค่าเซนเซอร์และ Wi-Fi เป็นค่าจำลอง ต้องมี Docker</p><p class="en" lang="en">The same UI source that runs on the board opens in a window on your computer, with the mouse as your finger. Sensor values and Wi-Fi are simulated. It needs Docker.</p>
+<pre tabindex="0">./sim/sim.sh setup
+./sim/sim.sh window</pre></div>
+<figure><img class="shot" src="assets/home-screen.png" width="800" height="480" loading="lazy" alt="Home screen"><figcaption><span class="th" lang="th">หน้า Home จับภาพจาก TESAIoT Dev Kit</span><span class="en" lang="en">The Home screen, captured from a TESAIoT Dev Kit</span></figcaption></figure>
+</div></section>
+
+<section id="choose"><div class="wrap">
+<h2><span class="th" lang="th">ควรใช้ชุดไหน</span><span class="en" lang="en">Which one should you use?</span></h2>
+<div class="scroll"><table><thead><tr><th></th><th><span class="th" lang="th">Zephyr (หน้านี้)</span><span class="en" lang="en">Zephyr (this page)</span></th><th><a href="https://tesaiot.github.io/tesaiot-pse84-devkit-sdk/">TESAIoT Dev Kit SDK</a></th></tr></thead><tbody>
+<tr><td><span class="th" lang="th">เหมาะกับ</span><span class="en" lang="en">Best for</span></td><td><span class="th" lang="th">คนที่ใช้ Zephyr อยู่แล้ว หรืออยากพัฒนาไดรเวอร์และ BSP</span><span class="en" lang="en">People who already use Zephyr, or want to work on drivers and the BSP</span></td><td><span class="th" lang="th">งานสอน งานต้นแบบ และผลิตภัณฑ์</span><span class="en" lang="en">Teaching, prototypes and products</span></td></tr>
+<tr><td><span class="th" lang="th">ระบบ</span><span class="en" lang="en">Built on</span></td><td>Zephyr, west</td><td>ModusToolbox, FreeRTOS</td></tr>
+<tr><td>Edge AI, MicroPython, OPTIGA</td><td><span class="th" lang="th">ยังไม่มี</span><span class="en" lang="en">Not yet</span></td><td><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Available</span></td></tr>
+<tr><td><span class="th" lang="th">ความพร้อม</span><span class="en" lang="en">Maturity</span></td><td>Developer Preview</td><td><span class="th" lang="th">มีเฟิร์มแวร์สำเร็จรูปให้ดาวน์โหลด</span><span class="en" lang="en">Ready-made firmware to download</span></td></tr>
+</tbody></table></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p><span class="th" lang="th">พัฒนาโดย Assoc. Prof. Wiroon Sriborrirux, สมาคมสมองกลฝังตัวไทย (TESA)</span><span class="en" lang="en">Developed by Assoc. Prof. Wiroon Sriborrirux, Thai Embedded Systems Association (TESA)</span></p>
+<p><span class="th" lang="th">โค้ดใช้สัญญา Apache-2.0 ชื่อและโลโก้ไม่รวมอยู่ในสัญญา</span><span class="en" lang="en">Code is Apache-2.0. Names and logos are not covered by that license.</span> PSOC and ModusToolbox are trademarks of Infineon Technologies AG. This is not an Infineon product.</p>
+</div></footer>
+<script>
+document.getElementById("lang").addEventListener("click",function(){var d=document.documentElement,l=d.lang==="th"?"en":"th";d.lang=l;try{localStorage.setItem("bento:lang",l)}catch(e){}});
+</script>
+</body>
+</html>

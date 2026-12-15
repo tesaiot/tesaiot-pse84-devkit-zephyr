@@ -36,10 +36,6 @@ config BENTO_SENSOR_FEED
 	  Poll BMI270 / DPS368 / SHT4x on i2c0 (separate from the display
 	  bus) and push live values into the UI via bento_ui_feed_sensor().
 
-config BENTO_MPY
-	bool "Tier-2 MicroPython playground backend hooks"
-	default n
-
 config BENTO_NET_IPC_RX
 	bool "Drain CM33-NS net/BLE status events and feed the UI top-bar icons"
 	depends on BENTO_IPC && BENTO_UI

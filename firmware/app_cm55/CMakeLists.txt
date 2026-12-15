@@ -21,4 +21,3 @@ target_sources_ifdef(CONFIG_BENTO_TRNG_SELFTEST app PRIVATE src/trng_selftest.c)
 target_sources_ifdef(CONFIG_BENTO_NET_IPC_RX app PRIVATE src/net_ipc_rx.c)
 
 add_subdirectory_ifdef(CONFIG_BENTO_NET src/net)
-add_subdirectory_ifdef(CONFIG_BENTO_MPY src/mpy)

@@ -19,6 +19,9 @@ Noto Emoji (18 images, scaled to 20x20)
   firmware/modules/bento_ui_assets/emoji/emoji_u*.c
   Copyright Google LLC. Apache License 2.0.
 
+TESA icons (docs/assets/icon-*.png)
+  Thai Embedded Systems Association. Logo, not licensed under Apache-2.0.
+
 Patches in firmware/patches apply to Zephyr, hal_infineon and TF-M and follow
 the license of the file they modify.
 

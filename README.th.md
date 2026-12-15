@@ -1,24 +1,54 @@
-# Zephyr BSP + UI สำหรับ PSOC Edge (Developer Preview)
+<div align="center">
+
+# Zephyr BSP + UI for PSOC Edge
+
+**Zephyr บน TESAIoT Dev Kit: จอ ระบบสัมผัส เซนเซอร์ และ Wi-Fi**
+
+![Developer Preview](https://img.shields.io/badge/status-Developer%20Preview-b84406)
+[![Zephyr v4.5.0](https://img.shields.io/badge/Zephyr-v4.5.0-101218)](https://docs.zephyrproject.org/4.5.0/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-101218)](LICENSE)
 
 [English](README.md)
 
-เฟิร์มแวร์ Zephyr RTOS สำหรับ PSOC Edge E84 มีจอ MIPI-DSI, ระบบสัมผัส, หน้าจอ LVGL,
-เซนเซอร์ และ Wi-Fi ใช้ `west` กับ Zephyr SDK ในการ build โดยไม่ต้องสร้างโปรเจกต์ ModusToolbox
+<img src="docs/assets/tesaiot-dev-kit.webp" alt="TESAIoT Dev Kit" width="640">
 
-รุ่นนี้เป็นรุ่นทดลองสำหรับนักพัฒนา ยังไม่ใช่รุ่นใช้งานจริง และมีหลายส่วนที่ยังใช้ไม่ได้
-กรุณาอ่านตารางสถานะก่อนนำไปใช้
+</div>
 
-ถ้าต้องการ SDK แบบ ModusToolbox + FreeRTOS ดูที่
-[tesaiot-pse84-devkit-sdk](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk)
+## repo นี้คืออะไร
 
-## บอร์ดที่รองรับ
+PSOC Edge E84 ของ Infineon มีคอร์ Arm สามคอร์ และขับจอสัมผัส 4.3 นิ้วได้
+Zephyr รองรับชิปตัวนี้แล้ว แต่ยังไม่รองรับจอ repo นี้จึงเติมส่วนที่ขาด ได้แก่ ไดรเวอร์จอและระบบสัมผัส
+การบูตสาม image การรองรับ Dev Kit และหน้าจอที่สร้างด้วย LVGL
+ใช้ `west` กับ Zephyr SDK ในการ build โดยไม่ต้องสร้างโปรเจกต์ ModusToolbox
+
+รุ่นนี้เป็น **Developer Preview** โปรดอ่าน[สถานะ](#สถานะ)ก่อนวางแผนใช้งาน
 
 | บอร์ด | ตัวเลือกตอน build |
 |---|---|
 | TESAIoT Dev Kit (KIT_PSE84_AI บนบอร์ดฐาน QWA309) | ค่าเริ่มต้น |
 | KIT_PSE84_AI กับจอ Waveshare 4.3" DSI | `--kit` |
 
-ใช้ Zephyr v4.5.0
+## ควรใช้ repo นี้หรือ SDK
+
+| | repo นี้ | [TESAIoT Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
+|---|---|---|
+| เหมาะกับ | คนที่ใช้ Zephyr, งานไดรเวอร์และ BSP | งานสอน งานต้นแบบ และผลิตภัณฑ์ |
+| ระบบ | Zephyr, `west` | ModusToolbox, FreeRTOS |
+| Edge AI, MicroPython, OPTIGA | ยังไม่มี | ใช้ได้ |
+| เฟิร์มแวร์สำเร็จรูป | ไม่มี ต้อง build เอง | มี |
+
+## สิ่งที่ได้
+
+- **จอและระบบสัมผัสบน Zephyr** ไดรเวอร์จอ MIPI-DSI และตัวควบคุมสัมผัส พร้อมซอร์สโค้ด
+- **การบูตสาม image** CM33 secure, CM33 non-secure และ CM55 build ได้ด้วยคำสั่งเดียว
+- **สองบอร์ดจากโค้ดชุดเดียว** Dev Kit เป็น shield ของ Zephyr ที่ต่อบนบอร์ดเปล่า
+- **เปิดหน้าจอบนคอมพิวเตอร์ได้** ใช้โค้ดหน้าจอชุดเดียวกัน โดยไม่ต้องมีบอร์ด
+- **บันทึกการแก้ปัญหา** [KNOWHOW.md](KNOWHOW.md) รวมปัญหาฮาร์ดแวร์ที่เราเจอและวิธีแก้ (ภาษาอังกฤษ)
+
+<div align="center">
+<img src="docs/assets/home-screen.png" alt="หน้า Home บน TESAIoT Dev Kit" width="560">
+<br><sub>หน้า Home จับภาพจาก TESAIoT Dev Kit</sub>
+</div>
 
 ## สถานะ
 
@@ -36,8 +66,7 @@
 | Bluetooth LE | **ยังใช้ไม่ได้** |
 | OPTIGA Trust M (หน้า HSM) | **ยังใช้ไม่ได้** หน้าจอเปิดได้และแสดง "NOT CONNECTED" |
 | หน้า BentoClaw (บอร์ดเปล่า) | มีเฉพาะหน้าจอ ยังไม่มีข้อมูล |
-| MicroPython | เป็น build ทดลองแยกต่างหาก ไม่รวมในชุดนี้ |
-| "Program to Device" จาก BENTO IDE | **ยังใช้ไม่ได้** ทั้ง MicroPython และ C หน้า Playground ที่ยังไม่เสร็จถูกปิดไว้ |
+| Edge AI บน NPU, MicroPython, "Program to Device" จาก BENTO IDE | ไม่มีในรุ่นนี้ ให้ใช้ [Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
 | USB host และการอัปเดตผ่านเครือข่าย | ไม่มีในรุ่นนี้ |
 | CapSense, CAN, UART / PWM / GPIO บนหัวต่อ, การเก็บข้อมูลใน RRAM | build ผ่าน ยังไม่ได้ทดสอบบนบอร์ด |
 
@@ -45,7 +74,7 @@
 มาจากค่าเริ่มต้นคงที่และเดาได้ ส่วน CM55 ใช้ตัวสร้างเลขสุ่มของฮาร์ดแวร์
 การบูตตรวจเฉพาะรูปแบบและ hash ของ image ยังไม่ได้ใช้กุญแจลงนาม
 
-## Build
+## เริ่มใช้งาน
 
 ต้องมี Python 3.12 ขึ้นไป, Git และ
 [เครื่องมือพื้นฐานของ Zephyr](https://docs.zephyrproject.org/4.5.0/develop/getting_started/index.html#install-dependencies)
@@ -93,10 +122,29 @@ firmware/scripts/flash_all.sh --kit    # KIT_PSE84_AI บอร์ดเปล�
 ## ลองหน้าจอโดยไม่ต้องมีบอร์ด
 
 ```sh
+./sim/sim.sh setup     # ครั้งแรกครั้งเดียว
 ./sim/sim.sh window
 ```
 
-ต้องมี Docker ดูรายละเอียดที่ [sim/README.md](sim/README.md)
+ต้องมี Docker ค่าเซนเซอร์และเครือข่าย Wi-Fi ที่เห็นเป็นค่าจำลอง
+ดูรายละเอียดที่ [sim/README.md](sim/README.md)
+
+## แต่ละส่วนทำงานร่วมกันอย่างไร
+
+| Image | คอร์ | หน้าที่ |
+|---|---|---|
+| `app_cm33_s` | Cortex-M33 Secure | บูตก่อน ตั้งสิทธิ์หน่วยความจำและอุปกรณ์ แล้วปล่อยคอร์อื่นทำงาน |
+| `app_cm33_nsr` | Cortex-M33 Non-secure | Wi-Fi และการตั้งนาฬิกาจากอินเทอร์เน็ต |
+| `app_cm55` | Cortex-M55 | จอ ระบบสัมผัส หน้าจอผู้ใช้ และเซนเซอร์ |
+
+คอร์ที่คุม Wi-Fi กับคอร์ที่คุมหน้าจอส่งข้อความหากันผ่านหน่วยความจำร่วม
+
+## เอกสาร (ภาษาอังกฤษ)
+
+- [firmware/README.md](firmware/README.md): สถาปัตยกรรม การดีบัก และการทดสอบ
+- [firmware/docs/TROUBLESHOOTING.md](firmware/docs/TROUBLESHOOTING.md): วิธีแก้เมื่อมีปัญหา
+- [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md): ขาและบัสของ Dev Kit
+- [CONTRIBUTING.md](CONTRIBUTING.md): วิธีร่วมพัฒนา
 
 ## สัญญาอนุญาต
 
