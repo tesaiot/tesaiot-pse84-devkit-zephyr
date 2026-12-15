@@ -37,7 +37,7 @@
 | OPTIGA Trust M (หน้า HSM) | **ยังใช้ไม่ได้** หน้าจอเปิดได้และแสดง "NOT CONNECTED" |
 | หน้า BentoClaw (บอร์ดเปล่า) | มีเฉพาะหน้าจอ ยังไม่มีข้อมูล |
 | MicroPython | เป็น build ทดลองแยกต่างหาก ไม่รวมในชุดนี้ |
-| หน้า BENTO Playground | มีเฉพาะหน้าจอ ยังส่งโปรแกรมจาก BENTO IDE ไม่ได้ ทั้ง MicroPython และ C |
+| "Program to Device" จาก BENTO IDE | **ยังใช้ไม่ได้** ทั้ง MicroPython และ C หน้า Playground ที่ยังไม่เสร็จถูกปิดไว้ |
 | USB host และการอัปเดตผ่านเครือข่าย | ไม่มีในรุ่นนี้ |
 | CapSense, CAN, UART / PWM / GPIO บนหัวต่อ, การเก็บข้อมูลใน RRAM | build ผ่าน ยังไม่ได้ทดสอบบนบอร์ด |
 

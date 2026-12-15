@@ -38,7 +38,7 @@ but was last run on hardware with an earlier Zephyr version.
 | OPTIGA Trust M (HSM page) | **Not working.** The page opens and says "NOT CONNECTED" |
 | BentoClaw page (bare kit) | Layout only, no data |
 | MicroPython | Separate experimental build, not part of these images |
-| BENTO Playground page | Layout only. Programs cannot be sent from BENTO IDE, in MicroPython or C |
+| BENTO IDE "Program to Device" | **Not supported**, in MicroPython or C. The unfinished Playground page is off by default |
 | USB host, over-the-air update | Not included |
 | CapSense, CAN, header UART / PWM / GPIO, storage on RRAM | Builds, not tested on hardware |
 

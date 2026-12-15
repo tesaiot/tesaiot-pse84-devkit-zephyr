@@ -42,7 +42,10 @@ config BENTO_UI_PAGE_DASHBOARD
 
 config BENTO_UI_PAGE_CONSOLE
 	bool "Playground page with console terminal (mini-HTML)"
-	default y
+	default n
+	help
+	  Page layout only. No backend runs scripts or receives programs from
+	  BENTO IDE yet, so the page and its Home card are off by default.
 
 config BENTO_UI_PAGE_MOTION
 	bool "Motion page (BMI270 accel/gyro charts + BMM350 compass)"

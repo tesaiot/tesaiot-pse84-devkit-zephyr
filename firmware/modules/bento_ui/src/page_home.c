@@ -149,7 +149,9 @@ static const home_card_def_t s_card_defs[] = {
 #if ENABLE_PAGE_HSM
     { PAGE_ID_HSM, "HSM Security", HSM_ICON_LOCK, UI_COLOR_ACCENT_PURPLE, &font_hsm_icons_28 },
 #endif
+#ifdef CONFIG_BENTO_UI_PAGE_CONSOLE
     { PAGE_ID_PLAYGROUND, "BENTO Playground", LV_SYMBOL_EDIT, UI_COLOR_ACCENT       },
+#endif
 #if ENABLE_PAGE_BENTOCLAW
     { PAGE_ID_BENTOCLAW, "BentoClaw", LV_SYMBOL_SETTINGS, UI_COLOR_ACCENT_CYAN },
 #endif
