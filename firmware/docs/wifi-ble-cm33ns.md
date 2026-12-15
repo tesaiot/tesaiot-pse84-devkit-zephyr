@@ -2,6 +2,11 @@
 
 Read `architecture-tfm-mtb-vs-zephyr.md` first. Thai version: `wifi-ble-cm33ns.th.md`.
 
+> **Status, December 2026:** the three-image boot described below now works, with
+> `app_cm33_s` as the secure image and `app_cm33_nsr` (no TF-M) on the non-secure
+> core. Wi-Fi runs there on hardware. Bluetooth LE is still open: its code is in
+> `app_cm33_ns/src/net` and has not been moved to `app_cm33_nsr`.
+
 ## The hardware rule (not our choice)
 
 The CYW55513 radio reaches the chip over **SDIO on the SDHC0 block** (WiFi) and a

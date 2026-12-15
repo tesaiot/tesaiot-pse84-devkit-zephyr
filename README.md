@@ -29,6 +29,29 @@ This is a **Developer Preview**. Read [Status](#status) before you plan work on 
 | TESAIoT Dev Kit (KIT_PSE84_AI on the QWA309 base board) | default |
 | KIT_PSE84_AI with the Waveshare 4.3" DSI display | `--kit` |
 
+## Zephyr and PSOC Edge
+
+[Zephyr](https://docs.zephyrproject.org/4.5.0/introduction/index.html) is an
+open-source real-time operating system under the Apache-2.0 license. Its main
+strengths:
+
+- **One codebase, many chips.** Arm, RISC-V, Xtensa, x86 and more share the same APIs.
+- **Hardware described as data.** Devicetree lists the pins and devices, and Kconfig picks the features. Changing board rarely means changing application code.
+- **A real-time kernel.** Threads, several schedulers, message queues, timers and power management.
+- **Networking included.** IPv4, IPv6, TLS, MQTT, CoAP, HTTP, Wi-Fi and Bluetooth LE come from the same project.
+- **Memory protection.** Thread isolation, stack overflow checks and Arm TrustZone support.
+- **Testing built in.** The twister test runner and the native simulator run code without a board.
+
+<div align="center">
+<img src="docs/assets/zephyr-architecture.png" alt="Zephyr system architecture" width="520">
+<br><sub>Zephyr system architecture. Image: Zephyr Project, Apache-2.0. It shows Zephyr as a whole; <a href="#status">Status</a> lists what works here.</sub>
+</div>
+
+**PSOC Edge is officially supported.** Zephyr has included Infineon's two
+PSOC Edge E84 kits, [KIT_PSE84_AI](https://docs.zephyrproject.org/4.5.0/boards/infineon/kit_pse84_ai/doc/index.html) and
+[KIT_PSE84_EVAL](https://docs.zephyrproject.org/4.5.0/boards/infineon/kit_pse84_eval/doc/index.html), since version 4.3. The
+TESAIoT Dev Kit is built on KIT_PSE84_AI, so it starts from that support.
+
 ## Is this the right repository?
 
 | | This repository | [TESAIoT Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
@@ -38,13 +61,21 @@ This is a **Developer Preview**. Read [Status](#status) before you plan work on 
 | Edge AI, MicroPython, OPTIGA | Not yet | Available |
 | Ready-made firmware | No, build it yourself | Yes |
 
-## What you get
+## What this repository adds
 
-- **Display and touch on Zephyr.** Drivers for the MIPI-DSI panel and its touch controller, with source.
-- **A three-image boot.** CM33 secure, CM33 non-secure and CM55, built by one command.
-- **Two boards from one source tree.** The Dev Kit is a Zephyr shield on top of the bare kit.
-- **The UI on your computer.** The same UI source runs in a window, with no board.
-- **Bring-up notes.** [KNOWHOW.md](KNOWHOW.md) records the hardware problems we hit and how we fixed them.
+Compared with Zephyr v4.5.0 as released:
+
+|  | Zephyr v4.5.0 | This repository |
+|---|---|---|
+| 4.3" MIPI-DSI display | No driver for the PSOC Edge display block | Driver written to Zephyr's display API |
+| Touch on that display | Not set up | Works with LVGL |
+| Wi-Fi from the CM33 non-secure core | KIT_PSE84_AI has no Wi-Fi device in this target | Scan, connect and set the clock |
+| Three Zephyr images together | The secure side uses TF-M, and the images are built separately | All three are Zephyr, built by one command |
+| TESAIoT Dev Kit | Not listed | A Zephyr shield: potentiometers, switches, RGB matrix |
+| Thai text in LVGL | No Thai vowel and tone mark placement | Common stacked marks are placed correctly |
+| This UI without a board | The simulator only | The board's UI source runs in a window |
+
+[KNOWHOW.md](KNOWHOW.md) records the hardware problems we hit and how we fixed them.
 
 <div align="center">
 <img src="docs/assets/home-screen.png" alt="Home screen in the simulator" width="560">
@@ -143,13 +174,61 @@ This needs Docker. Sensor values and Wi-Fi networks are simulated. See
 
 The Wi-Fi core and the UI core exchange messages through shared memory.
 
-| Folder | Contents |
+### Code structure
+
+```text
+firmware/
+  app_cm33_s/       Secure image: boots first
+  app_cm33_nsr/     Non-secure image: Wi-Fi, clock
+  app_cm55/         UI image: display, touch, sensors
+  app_sim/          The same UI as a desktop program
+  boards/shields/   TESAIoT Dev Kit shield
+  drivers/          Display, touch, CapSense, RGB matrix
+  modules/          UI pages, core-to-core messages, fonts
+  patches/          Changes to Zephyr and its modules
+  scripts/          Set up, build, flash, test
+  tests/            Tests that CI runs
+sim/                Simulator launcher and UI tour
+docs/               The project web page
+```
+
+| To add or change | Go to |
 |---|---|
-| `firmware/app_*` | The three images and the simulator |
-| `firmware/modules/bento_ui` | User interface pages |
-| `firmware/drivers`, `firmware/boards` | Drivers and the Dev Kit shield |
-| `firmware/scripts` | Set up, build, flash, test |
-| `docs` | The project web page |
+| A new UI page | `firmware/modules/bento_ui` |
+| A new driver | `firmware/drivers` |
+| Dev Kit pins and devices | `firmware/boards/shields/tesaiot_base` |
+| Wi-Fi and network code | `firmware/app_cm33_nsr` |
+
+## Help wanted
+
+This preview is unfinished, and we would like to finish it with you. Pick a task,
+or bring your own:
+
+| Task | Start here | You need |
+|---|---|---|
+| Keep the Wi-Fi password after a restart | [firmware/docs/STORAGE.md](firmware/docs/STORAGE.md) | Either board |
+| Real random numbers on the CM33 non-secure core | [KNOWHOW.md §14](KNOWHOW.md#14-trng-entropy--dead-end-analysis-read-before-writing-a-trng-driver) | Either board |
+| Bluetooth LE | [firmware/docs/wifi-ble-cm33ns.md](firmware/docs/wifi-ble-cm33ns.md) | Either board |
+| A first Wi-Fi connection that does not fail after power-up | [firmware/app_cm33_nsr/src/wifi_service.c](firmware/app_cm33_nsr/src/wifi_service.c) | Either board |
+| Test CapSense, CAN and the header UART, PWM and GPIO | [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md) | Dev Kit |
+| Test the bare kit with Zephyr v4.5.0 | [firmware/README.md](firmware/README.md) | KIT_PSE84_AI and display |
+| Draw with the GPU (the code is there, switched off) | [firmware/modules/vglite/Kconfig](firmware/modules/vglite/Kconfig) | Either board |
+| Send our fixes to Zephyr | [firmware/docs/UPSTREAM_ISSUES.md](firmware/docs/UPSTREAM_ISSUES.md) | Either board |
+| UI pages, Thai text, documentation | [sim/README.md](sim/README.md) | No board |
+
+How to take part:
+
+1. [Open an issue](https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/issues) saying what you want to work on, in Thai or English, so
+   two people do not do the same work.
+2. Fork the repository and make a branch. Keep each pull request to one change.
+3. Build for both boards. CI builds them again and runs the tests and the UI tour.
+4. In the pull request, say what you tested and on which board. "Build only" is fine.
+
+No board? Run the UI in the [simulator](#try-the-ui-without-a-board). A test report
+from a board is also a real contribution, even with no code. If a fix belongs in
+Zephyr itself, we prefer to send it there so that every PSOC Edge user gets it.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the full rules.
 
 ## Documentation
 

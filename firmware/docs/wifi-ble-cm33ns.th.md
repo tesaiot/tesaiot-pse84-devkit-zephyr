@@ -2,6 +2,10 @@
 
 อ่าน `architecture-tfm-mtb-vs-zephyr.th.md` ก่อน ฉบับอังกฤษ: `wifi-ble-cm33ns.md`
 
+> **สถานะเดือนธันวาคม 2026:** การบูตสาม image ที่เอกสารนี้พูดถึงใช้งานได้แล้ว โดยใช้ `app_cm33_s` เป็น image ฝั่ง secure
+> และ `app_cm33_nsr` (ไม่ใช้ TF-M) บนฝั่ง non-secure ส่วน Wi-Fi ทำงานบนบอร์ดจริงแล้ว
+> งานที่เหลือคือ Bluetooth LE โค้ดอยู่ใน `app_cm33_ns/src/net` และยังไม่ได้ย้ายมาที่ `app_cm33_nsr`
+
 ## กฎของฮาร์ดแวร์ (ไม่ใช่เราเลือก)
 
 ชิปวิทยุ CYW55513 ต่อกับชิปผ่าน **SDIO บนบล็อก SDHC0** (WiFi) และ **HCI UART บน

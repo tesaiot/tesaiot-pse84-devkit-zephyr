@@ -28,6 +28,28 @@ Zephyr รองรับชิปตัวนี้แล้ว แต่ยั
 | TESAIoT Dev Kit (KIT_PSE84_AI บนบอร์ดฐาน QWA309) | ค่าเริ่มต้น |
 | KIT_PSE84_AI กับจอ Waveshare 4.3" DSI | `--kit` |
 
+## Zephyr กับ PSOC Edge
+
+[Zephyr](https://docs.zephyrproject.org/4.5.0/introduction/index.html) เป็นระบบปฏิบัติการเรียลไทม์แบบโอเพนซอร์ส
+ใช้สัญญา Apache-2.0 จุดเด่นหลักคือ
+
+- **โค้ดชุดเดียว ใช้ได้หลายชิป** Arm, RISC-V, Xtensa, x86 และสถาปัตยกรรมอื่นใช้ API ชุดเดียวกัน
+- **อธิบายฮาร์ดแวร์เป็นข้อมูล** Devicetree ระบุขาและอุปกรณ์ ส่วน Kconfig เลือกความสามารถ เวลาเปลี่ยนบอร์ดจึงแทบไม่ต้องแก้โค้ดแอป
+- **เคอร์เนลแบบเรียลไทม์** มีเธรด ตัวจัดตารางงานหลายแบบ คิวข้อความ ตัวจับเวลา และการจัดการพลังงาน
+- **มีระบบเครือข่ายในตัว** IPv4, IPv6, TLS, MQTT, CoAP, HTTP, Wi-Fi และ Bluetooth LE มาจากโครงการเดียวกัน
+- **ป้องกันหน่วยความจำ** แยกหน่วยความจำของแต่ละเธรด ตรวจ stack ล้น และรองรับ Arm TrustZone
+- **มีเครื่องมือทดสอบ** ใช้ twister และ native simulator ทดสอบโค้ดได้โดยไม่ต้องมีบอร์ด
+
+<div align="center">
+<img src="docs/assets/zephyr-architecture.png" alt="สถาปัตยกรรมของ Zephyr" width="520">
+<br><sub>สถาปัตยกรรมของ Zephyr ภาพจาก Zephyr Project (Apache-2.0) ภาพนี้แสดง Zephyr ทั้งระบบ ส่วนที่ใช้ได้ใน repo นี้ดูที่<a href="#สถานะ">สถานะ</a></sub>
+</div>
+
+**Zephyr รองรับ PSOC Edge อย่างเป็นทางการแล้ว** โดยมีบอร์ด PSOC Edge E84 ของ Infineon สองรุ่นคือ
+[KIT_PSE84_AI](https://docs.zephyrproject.org/4.5.0/boards/infineon/kit_pse84_ai/doc/index.html) และ
+[KIT_PSE84_EVAL](https://docs.zephyrproject.org/4.5.0/boards/infineon/kit_pse84_eval/doc/index.html) ตั้งแต่รุ่น 4.3
+TESAIoT Dev Kit ใช้ KIT_PSE84_AI เป็นแกน จึงต่อยอดจากส่วนนี้ได้ทันที
+
 ## ควรใช้ repo นี้หรือ SDK
 
 | | repo นี้ | [TESAIoT Dev Kit SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) |
@@ -37,13 +59,21 @@ Zephyr รองรับชิปตัวนี้แล้ว แต่ยั
 | Edge AI, MicroPython, OPTIGA | ยังไม่มี | ใช้ได้ |
 | เฟิร์มแวร์สำเร็จรูป | ไม่มี ต้อง build เอง | มี |
 
-## สิ่งที่ได้
+## สิ่งที่ repo นี้เพิ่มให้
 
-- **จอและระบบสัมผัสบน Zephyr** ไดรเวอร์จอ MIPI-DSI และตัวควบคุมสัมผัส พร้อมซอร์สโค้ด
-- **การบูตสาม image** CM33 secure, CM33 non-secure และ CM55 build ได้ด้วยคำสั่งเดียว
-- **สองบอร์ดจากโค้ดชุดเดียว** Dev Kit เป็น shield ของ Zephyr ที่ต่อบนบอร์ดเปล่า
-- **เปิดหน้าจอบนคอมพิวเตอร์ได้** ใช้โค้ดหน้าจอชุดเดียวกัน โดยไม่ต้องมีบอร์ด
-- **บันทึกการแก้ปัญหา** [KNOWHOW.md](KNOWHOW.md) รวมปัญหาฮาร์ดแวร์ที่เราเจอและวิธีแก้ (ภาษาอังกฤษ)
+เทียบกับ Zephyr v4.5.0 ตามที่เผยแพร่
+
+|  | Zephyr v4.5.0 | repo นี้ |
+|---|---|---|
+| จอ MIPI-DSI 4.3 นิ้ว | ไม่มีไดรเวอร์สำหรับส่วนขับจอของ PSOC Edge | มีไดรเวอร์ที่ใช้ display API ของ Zephyr |
+| ระบบสัมผัสของจอ | ยังไม่ได้ตั้งค่าไว้ | ใช้กับ LVGL ได้ |
+| Wi-Fi บน CM33 ฝั่ง non-secure | target นี้ของ KIT_PSE84_AI ยังไม่มีอุปกรณ์ Wi-Fi | ค้นหา เชื่อมต่อ และตั้งนาฬิกาได้ |
+| Zephyr สาม image ทำงานพร้อมกัน | ฝั่ง secure ใช้ TF-M และต้อง build แยกกัน | ทั้งสาม image เป็น Zephyr และ build ด้วยคำสั่งเดียว |
+| TESAIoT Dev Kit | ไม่มีในรายการ | เป็น shield ของ Zephyr: ตัวต้านทานปรับค่า สวิตช์ RGB matrix |
+| ข้อความไทยใน LVGL | ไม่มีการจัดตำแหน่งสระและวรรณยุกต์ไทย | จัดตำแหน่งสระและวรรณยุกต์ที่ซ้อนกันแบบที่พบบ่อยให้ |
+| เปิดหน้าจอนี้โดยไม่ต้องมีบอร์ด | มีเฉพาะตัว simulator | โค้ดหน้าจอชุดเดียวกับบนบอร์ดเปิดเป็นหน้าต่างได้ |
+
+[KNOWHOW.md](KNOWHOW.md) บันทึกปัญหาฮาร์ดแวร์ที่เราเจอและวิธีแก้ (ภาษาอังกฤษ)
 
 <div align="center">
 <img src="docs/assets/home-screen.png" alt="หน้า Home ใน simulator" width="560">
@@ -138,6 +168,59 @@ firmware/scripts/flash_all.sh --kit    # KIT_PSE84_AI บอร์ดเปล�
 | `app_cm55` | Cortex-M55 | จอ ระบบสัมผัส หน้าจอผู้ใช้ และเซนเซอร์ |
 
 คอร์ที่คุม Wi-Fi กับคอร์ที่คุมหน้าจอส่งข้อความหากันผ่านหน่วยความจำร่วม
+
+### โครงสร้างโค้ด
+
+```text
+firmware/
+  app_cm33_s/       image ฝั่ง secure: บูตก่อน
+  app_cm33_nsr/     image ฝั่ง non-secure: Wi-Fi นาฬิกา
+  app_cm55/         image หน้าจอ: จอ สัมผัส เซนเซอร์
+  app_sim/          หน้าจอชุดเดียวกันบนคอมพิวเตอร์
+  boards/shields/   shield ของ TESAIoT Dev Kit
+  drivers/          จอ สัมผัส CapSense RGB matrix
+  modules/          หน้าจอ ข้อความระหว่างคอร์ ฟอนต์
+  patches/          ส่วนที่แก้ใน Zephyr และโมดูล
+  scripts/          ติดตั้ง build flash ทดสอบ
+  tests/            ชุดทดสอบที่ CI รัน
+sim/                ตัวเปิด simulator และชุดไล่ดูหน้าจอ
+docs/               หน้าเว็บของโครงการ
+```
+
+| ถ้าจะเพิ่มหรือแก้ | ไปที่ |
+|---|---|
+| หน้าจอใหม่ | `firmware/modules/bento_ui` |
+| ไดรเวอร์ใหม่ | `firmware/drivers` |
+| ขาและอุปกรณ์ของ Dev Kit | `firmware/boards/shields/tesaiot_base` |
+| โค้ด Wi-Fi และเครือข่าย | `firmware/app_cm33_nsr` |
+
+## ชวนมาช่วยกันพัฒนา
+
+รุ่นนี้ยังไม่เสร็จ และเราอยากให้นักพัฒนามาช่วยกันทำต่อ เลือกงานจากตารางนี้ หรือเสนองานของคุณเองก็ได้
+
+| งาน | เริ่มอ่านที่ | สิ่งที่ต้องมี |
+|---|---|---|
+| จำรหัสผ่าน Wi-Fi หลังเปิดเครื่องใหม่ | [firmware/docs/STORAGE.md](firmware/docs/STORAGE.md) | บอร์ดใดก็ได้ |
+| เลขสุ่มจริงบน CM33 ฝั่ง non-secure | [KNOWHOW.md §14](KNOWHOW.md#14-trng-entropy--dead-end-analysis-read-before-writing-a-trng-driver) | บอร์ดใดก็ได้ |
+| Bluetooth LE | [firmware/docs/wifi-ble-cm33ns.md](firmware/docs/wifi-ble-cm33ns.md) | บอร์ดใดก็ได้ |
+| ให้ Wi-Fi ต่อติดตั้งแต่ครั้งแรกหลังเปิดเครื่อง | [firmware/app_cm33_nsr/src/wifi_service.c](firmware/app_cm33_nsr/src/wifi_service.c) | บอร์ดใดก็ได้ |
+| ทดสอบ CapSense, CAN และ UART, PWM, GPIO บนหัวต่อ | [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md) | Dev Kit |
+| ทดสอบบอร์ดเปล่ากับ Zephyr v4.5.0 | [firmware/README.md](firmware/README.md) | KIT_PSE84_AI กับจอ |
+| วาดภาพด้วย GPU (มีโค้ดแล้ว แต่ยังปิดไว้) | [firmware/modules/vglite/Kconfig](firmware/modules/vglite/Kconfig) | บอร์ดใดก็ได้ |
+| ส่งสิ่งที่เราแก้กลับไปที่ Zephyr | [firmware/docs/UPSTREAM_ISSUES.md](firmware/docs/UPSTREAM_ISSUES.md) | บอร์ดใดก็ได้ |
+| หน้าจอ ข้อความไทย และเอกสาร | [sim/README.md](sim/README.md) | ไม่ต้องมีบอร์ด |
+
+ขั้นตอนการร่วมพัฒนา
+
+1. [เปิด issue](https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/issues) บอกว่าจะทำเรื่องอะไร เป็นภาษาไทยหรืออังกฤษก็ได้ เพื่อไม่ให้ทำงานซ้ำกัน
+2. Fork repo แล้วแยก branch โดยให้ pull request หนึ่งอันแก้เรื่องเดียว
+3. Build ให้ผ่านทั้งสองบอร์ด ส่วน CI จะ build ซ้ำ รันชุดทดสอบ และไล่ดูหน้าจอให้
+4. เขียนใน pull request ว่าทดสอบอะไรและบนบอร์ดไหน ถ้า build อย่างเดียวก็บอกตามนั้นได้
+
+ถ้าไม่มีบอร์ด ให้เริ่มจาก[หน้าจอใน simulator](#ลองหน้าจอโดยไม่ต้องมีบอร์ด) การส่งผลทดสอบจากบอร์ดจริงก็ช่วยได้มาก
+แม้ไม่ได้เขียนโค้ด ถ้าสิ่งที่แก้ควรอยู่ใน Zephyr เอง เราอยากส่งกลับไปที่นั่น เพื่อให้ผู้ใช้ PSOC Edge ทุกคนได้ใช้
+
+กติกาทั้งหมดอยู่ใน [CONTRIBUTING.md](CONTRIBUTING.md) (ภาษาอังกฤษ)
 
 ## เอกสาร (ภาษาอังกฤษ)
 

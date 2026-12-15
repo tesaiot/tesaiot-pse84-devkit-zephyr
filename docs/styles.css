@@ -87,9 +87,28 @@ section:not(.dark) pre{border-color:transparent}
 .shot{border-radius:14px;border:1px solid var(--line)}
 figure{margin:0}figcaption{font-size:14px;color:var(--ink-3);margin-top:12px}
 
+.two.top{align-items:start}
+.arch{background:#fff;padding:16px}
+dl{margin:0}dd{margin:0}
+.feats>div{padding:14px 0;border-bottom:1px solid var(--line)}
+.feats>div:first-child{padding-top:0}
+.feats dt{font:600 17px/1.5 var(--display)}
+.feats dd{font-size:15px;color:var(--ink-2);overflow-wrap:anywhere}
+.where{margin-top:20px}
+.has{color:#1d6b3a;font-weight:500}
+.tree>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.tree dt{font:14px/1.8 var(--mono)}.tree .sub dt{padding-left:20px}
+.tree dd{font-size:15px;color:var(--ink-2)}
+.dark th,.dark td{border-color:rgba(255,255,255,.14)}.dark th{color:var(--dark-ink-2)}
+.dark .btn{border-color:rgba(255,255,255,.3)}.dark .btn:hover{border-color:var(--dark-ink)}
+.dark .btn.fill{background:var(--orange);border-color:var(--orange);color:var(--black)}
+#help td a{overflow-wrap:anywhere}
+.join{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:48px}
+.join p{font-size:15px;margin-top:8px}
+
 footer{background:var(--black);color:var(--dark-ink-2);padding:48px 0;font-size:14px}
 footer p+p{margin-top:8px}
 @media (max-width:900px){
   .hero{padding:48px 0 64px}section{padding:64px 0}
-  .hero-grid,.two,.cores{grid-template-columns:minmax(0,1fr)}
+  .hero-grid,.two,.cores,.join{grid-template-columns:minmax(0,1fr)}
 }

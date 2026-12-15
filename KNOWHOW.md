@@ -354,17 +354,8 @@ write_image` on a build dir you didn't just rebuild.
 
 ## 11. Known-open items (be honest about these)
 
-| Area | Status | Risk |
-|---|---|---|
-| Display + LVGL + UI render | ✅ working on hardware | — |
-| Touch (FT5406) | ⛔ disabled | Faults if polled before panel power; menus are static until this lands |
-| Sensor → dashboard end-to-end | ⚠️ not wired | Sensors read on CM33 ✅, but the **CM33→CM55 IPC** has never run live and is the same channel that pre-main-faulted; dashboard shows placeholders |
-| No entropy driver on PSE84 | ⚠️ | BLE/TLS randomness is a fixed-seed PRNG; not for production (see V&V report) |
-| DFU/OTA | ⛔ excluded (Tier 3) | No MCUboot port for this SoC; documented gap |
-
-**Confidence ranking:** display/UI render > single-core sensor read >> **cross-core
-sensor → screen** (the last is the real remaining unknown, at the IPC layer, not
-the sensor or UI layer).
+The current list is in the README: [Status](README.md#status) for what works, and
+[Help wanted](README.md#help-wanted) for open tasks and where to start.
 
 ---
 
@@ -413,6 +404,10 @@ Implications for this Zephyr port:
   to consume that feed.
 
 ## 14. TRNG entropy — dead-end analysis (read before writing a TRNG driver)
+
+> **Zephyr v4.5.0 update:** Zephyr now has an MXCRYPTO TRNG driver, and the CM55
+> image uses it. The CM33 non-secure image still has no entropy source, so this
+> section still applies there.
 
 Anyone tempted to close the open item ("no entropy driver on PSE84")
 with a Zephyr `entropy_infineon_pse_mxcrypto_trng.c` driver that calls

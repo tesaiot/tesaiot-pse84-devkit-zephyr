@@ -1,6 +1,11 @@
 # Contributing
 
-Issues and pull requests are welcome, in Thai or English.
+Issues and pull requests are welcome, in Thai or English. The README lists
+[tasks that need help](README.md#help-wanted) and where to start on each.
+
+For UI work you do not need a board: run the [simulator](sim/README.md). If a fix
+belongs in Zephyr itself, say so in the issue. We prefer to send it to Zephyr and
+carry it here only until it is released.
 
 1. Open an issue first for anything larger than a small fix.
 2. Build both variants before you send a pull request:
