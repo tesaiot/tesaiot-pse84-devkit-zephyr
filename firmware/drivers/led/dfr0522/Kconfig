@@ -1,0 +1,32 @@
+# DFRobot DFR0522 16x8 RGB LED matrix driver options
+#
+# SPDX-License-Identifier: Apache-2.0
+
+config BENTO_RGB_MATRIX
+	bool "DFRobot DFR0522 16x8 RGB LED matrix (I2C 0x10)"
+	depends on I2C
+	default y if DT_HAS_DFROBOT_DFR0522_ENABLED
+	help
+	  Write-only DFRobot DFR0522 16x8 RGB LED matrix on the shared display
+	  I2C bus (SCB5, P17.0/P17.1), driven from the CM55 GFX task. Provides
+	  the dfr0522_clear/fill/pixel/blit/score/bar/scroll API declared in
+	  tesaiot/dfr0522_rgb.h. The marquee (dfr0522_scroll) uses an LVGL timer
+	  and is a no-op when LVGL is not enabled.
+
+	  The integrator sets the default, e.g.
+	  "default y if DT_HAS_DFROBOT_DFR0522_ENABLED".
+
+if BENTO_RGB_MATRIX
+
+config BENTO_RGB_MATRIX_INIT_PRIORITY
+	int "DFR0522 init priority"
+	default 90
+	help
+	  POST_KERNEL init priority. Must be later than the I2C controller so
+	  the shared display bus is ready when the panel is latched.
+
+module = BENTO_RGB_MATRIX
+module-str = dfr0522 rgb matrix
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # BENTO_RGB_MATRIX

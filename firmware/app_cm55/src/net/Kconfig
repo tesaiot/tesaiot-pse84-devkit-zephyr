@@ -1,0 +1,128 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# BENTO Tier-2 connectivity (CM55 same-core: WiFi STA + BLE NUS + MQTT)
+# Sourced from app_cm55/Kconfig via rsource. All options live under
+# CONFIG_BENTO_NET; the actual network/BT stacks are enabled by net.conf
+# (EXTRA_CONF_FILE) so that a plain prj.conf build stays radio-free.
+
+if BENTO_NET
+
+config BENTO_NET_WIFI
+	bool "WiFi STA manager (net_mgmt, AIROC CYW55513 over SDIO)"
+	default y
+	depends on NETWORKING && NET_MGMT && NET_MGMT_EVENT
+	help
+	  Pure-Zephyr net_mgmt station manager: connect/disconnect via
+	  shell (`bento wifi connect <ssid> <psk>`) or persisted creds,
+	  DHCPv4, one-shot SNTP after link-up, and a callback registry
+	  that UI / NUS / MQTT consumers subscribe to.
+
+config BENTO_NET_SNTP
+	bool "One-shot SNTP time sync when WiFi comes up"
+	default y
+	depends on BENTO_NET_WIFI && SNTP
+
+config BENTO_NET_SNTP_SERVER
+	string "SNTP server"
+	depends on BENTO_NET_SNTP
+	default "pool.ntp.org"
+
+config BENTO_NET_SETTINGS
+	bool "Persist WiFi credentials via the settings subsystem"
+	default y
+	depends on BENTO_NET_WIFI && SETTINGS
+	help
+	  Stores SSID/PSK under bento_net/wifi/*. Note: the default
+	  backend on this board is SETTINGS_NONE until external-flash
+	  storage (SPEC T2.6) is proven; enable an NVS/FCB backend later
+	  without touching this code.
+
+config BENTO_NET_BLE
+	bool "BLE peripheral with Zephyr NUS (BENTO-<mac4>)"
+	default y
+	depends on BT && BT_PERIPHERAL && BT_ZEPHYR_NUS
+	help
+	  Advertises "BENTO-XXXX" (last two bytes of the controller
+	  public address), Nordic UART Service for JSON events, and the
+	  [0xBE 0x4F][flags] GAP service-data hint (bit0 = wifi_up).
+
+config BENTO_NET_BLE_SECURITY
+	bool "Passkey-display pairing (display-only IO caps)"
+	default n
+	depends on BENTO_NET_BLE && BT_SMP
+	help
+	  NOT PRODUCTION-READY on this board yet. PSE84 has no entropy
+	  driver upstream, so bt_rand() and mbedTLS seeding both fall back
+	  to a timer PRNG with a fixed compile-time seed: pairing keys are
+	  reproducible across boots and any TLS session randomness is
+	  non-cryptographic. Enable only for functional pairing tests until
+	  a TRNG entropy driver (or PSA CSPRNG via TF-M) lands, and treat
+	  every key produced meanwhile as public.
+
+config BENTO_NET_MQTT
+	bool "MQTT telemetry publisher"
+	default y
+	depends on BENTO_NET_WIFI && MQTT_LIB && NET_SOCKETS
+	help
+	  Publishes sensor JSON built from bento_ipc rx snapshots (weak
+	  stub until modules/bento_ipc lands) to
+	  <topic prefix>/<devid>/telemetry.
+
+config BENTO_NET_MQTT_TLS
+	bool "MQTT over TLS (mbedTLS) with dev-placeholder CA"
+	default n
+	depends on BENTO_NET_MQTT && MQTT_LIB_TLS
+	help
+	  Uses TLS_CREDENTIAL_CA_CERTIFICATE sec-tag with a placeholder
+	  CA cert compiled in (replace before production). When disabled
+	  the client falls back to plain TCP on BENTO_NET_MQTT_PORT.
+
+config BENTO_NET_MQTT_TLS_SEC_TAG
+	int "TLS credential sec_tag for the broker CA"
+	depends on BENTO_NET_MQTT_TLS
+	default 601
+
+config BENTO_NET_MQTT_TLS_PEER_VERIFY
+	int "TLS peer verification (0=none 1=optional 2=required)"
+	depends on BENTO_NET_MQTT_TLS
+	range 0 2
+	default 0
+	help
+	  Defaults to 0 because the compiled-in CA is a dev placeholder.
+
+config BENTO_NET_MQTT_BROKER
+	string "MQTT broker hostname or IPv4"
+	depends on BENTO_NET_MQTT
+	default "test.mosquitto.org"
+
+config BENTO_NET_MQTT_PORT
+	int "MQTT plain-TCP port"
+	depends on BENTO_NET_MQTT
+	default 1883
+
+config BENTO_NET_MQTTS_PORT
+	int "MQTT-over-TLS port (also advertised in bento.net.ready)"
+	depends on BENTO_NET_MQTT
+	default 8883
+
+config BENTO_NET_HTTPS_PORT
+	int "HTTPS sidecar port advertised in bento.net.ready"
+	default 8443
+
+config BENTO_NET_MQTT_TOPIC_PREFIX
+	string "MQTT topic prefix"
+	depends on BENTO_NET_MQTT
+	default "bento"
+
+config BENTO_NET_MQTT_INTERVAL_SEC
+	int "Telemetry publish interval (seconds)"
+	depends on BENTO_NET_MQTT
+	default 5
+
+config BENTO_NET_SHELL
+	bool "bento shell commands (wifi/net)"
+	default y
+	depends on SHELL
+
+endif # BENTO_NET

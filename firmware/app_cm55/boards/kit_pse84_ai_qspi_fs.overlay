@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * BENTO CM55 littlefs storage on the external QSPI NOR (S25HS512T),
+ * SPEC T2.6. Guarded fragment - apply together with fs_qspi.conf:
+ *
+ *   west build -b kit_pse84_ai/pse846gps2dbzc4a/m55 <FW>/app_cm55 -- \
+ *       -DZEPHYR_EXTRA_MODULES=<FW> -DEXTRA_CONF_FILE=fs_qspi.conf \
+ *       -DEXTRA_DTC_OVERLAY_FILE=<FW>/app_cm55/boards/kit_pse84_ai_qspi_fs.overlay
+ *
+ * Layout context (physical offsets into the 64 MB S25HS512T, from the
+ * board DTS): storage@0 (1 MB), m33s image @0x100000 (2 MB),
+ * m33 image @0x340400 (2 MB), m55 image @0x580000 (2 MB, ends 0x780000).
+ * The littlefs partition below starts at 8 MB (0x800000) - clear of all
+ * images and 256 kB-erase-sector aligned - and spans 8 MB.
+ *
+ * ERASE GEOMETRY NOTE (the T2.6 contradiction): the board DTS declares
+ * erase-block-size = 256K on the flash0 (CM33-NS) view but 64K on the
+ * flash0_s / flash0_sahb views of the *same* chip. The S25HS512T datasheet
+ * (Infineon 002-27599) specifies uniform 256 kB sectors (plus optional
+ * 4 kB parameter sectors at the bottom of the address space in hybrid
+ * mode). 256 kB is therefore the ground truth; 0x800000 is aligned to it
+ * either way, and starting at 8 MB also avoids the hybrid 4 kB parameter
+ * sector region. Verify on hardware before trusting writes (see
+ * docs/PLATFORM.md, "littlefs on QSPI - risks").
+ */
+
+&flash0_sahb {
+	partitions {
+		lfs_storage_partition: lfs_storage@800000 {
+			compatible = "zephyr,mapped-partition";
+			label = "lfs-storage";
+			reg = <0x800000 0x800000>;
+		};
+	};
+};
+
+/ {
+	fstab {
+		compatible = "zephyr,fstab";
+
+		lfs1: lfs1 {
+			compatible = "zephyr,fstab,littlefs";
+			mount-point = "/lfs";
+			partition = <&lfs_storage_partition>;
+			automount;
+			/* write-block-size of the S25HS512T is 256 (page). */
+			read-size = <256>;
+			prog-size = <256>;
+			/* Must divide the erase block (256 kB and 64 kB both OK). */
+			cache-size = <4096>;
+			lookahead-size = <64>;
+			block-cycles = <512>;
+		};
+	};
+};

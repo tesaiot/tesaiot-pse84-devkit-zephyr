@@ -1,0 +1,27 @@
+/*
+ * TESAIoT Dev Kit base board (QWA309 carrier) — shield-wide overlay.
+ *
+ * This file is applied to EVERY board target the shield is built against,
+ * including the secure CM33 image whose devicetree must stay minimal. It
+ * therefore contains exactly ONE thing that is legal on every image: the
+ * carrier identity marker node.
+ *
+ * The marker carries no hardware resources. Its sole purpose is to make
+ * "this build targets the TESAIoT base board" observable from both C
+ * (DT_HAS_TESA_QWA309_ENABLED) and Kconfig ($(dt_compat_enabled,tesa,qwa309)),
+ * replacing every board-name / shield-name #ifdef. Mirrors the MPY firmware's
+ * BSP_HAS_QWA309_BASEBOARD gate.
+ *
+ * All real base-board peripherals live in the per-target overlays under
+ * boards/<board_target>.overlay, so that each core only ever sees the devices
+ * that are actually reachable from it.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	tesaiot_qwa309: tesaiot-qwa309 {
+		compatible = "tesa,qwa309";
+		status = "okay";
+	};
+};

@@ -1,0 +1,23 @@
+# TESAIoT Dev Kit base board (QWA309 carrier) — subsystem defaults.
+#
+# The shield's per-core overlays declare the carrier's expansion-header
+# peripherals, but Zephyr's CAN and PWM subsystems are plain menuconfigs with no
+# devicetree-driven default: with only the devicetree nodes enabled their
+# drivers are silently left out of the build.
+#
+# Turn each subsystem on only where the devicetree actually instantiates it, so
+# devicetree stays the single source of truth for hardware presence. Only the
+# non-secure CM33 overlay declares CAN and PWM, so the CM55 and secure images
+# are unaffected and gain no unused subsystem code.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+if SHIELD_TESAIOT_BASE
+
+config CAN
+	default y if DT_HAS_INFINEON_CAN_ENABLED
+
+config PWM
+	default y if DT_HAS_INFINEON_TCPWM_PWM_ENABLED
+
+endif # SHIELD_TESAIOT_BASE

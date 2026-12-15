@@ -1,0 +1,33 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * CM55 UART-less overlay for the 3-image WiFi system. The CM33 non-secure app
+ * (app_cm33_nsr) owns the SCB2 debug console; if the CM55 also drives SCB2 it
+ * takes an unexpected SCB2 interrupt (Unhandled IRQn 121) and halts, blanking the
+ * panel. Disable uart2 on the CM55 and drop its console/shell chosen so only one
+ * core touches SCB2.
+ *
+ * The SCB2 clock divider has to go with it. The board enables
+ * peri0_group1_16bit_1 with clock-div = <1>, and the peri-clock driver programs
+ * that divider at PRE_KERNEL_1 whether or not any enabled device uses it. The
+ * CM55 boots after the CM33 non-secure image has set SCB2 to 115200, so its
+ * driver rewrote the shared divider to divide-by-1 and the console ran at
+ * roughly 7 Mbaud: the shell transmitted and nothing on the host could read it.
+ */
+/ {
+	chosen {
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+	};
+};
+
+&uart2 {
+	status = "disabled";
+};
+
+&peri0_group1_16bit_1 {
+	status = "disabled";
+};

@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+#
+# Flash the three images made by `build_tesaiot.sh --sysbuild`.
+#
+# The order is fixed: CM55, then the CM33 non-secure image, then the signed CM33
+# secure image, which starts the other two. Flashing only one image leaves the
+# set out of step and the display dark.
+#
+# Usage: flash_all.sh [--kit]     (--kit = bare KIT_PSE84_AI)
+# Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, and OOCD, the
+# directory of Infineon's OpenOCD (the one in the Zephyr SDK has no KitProg3).
+set -euo pipefail
+
+WEST_TOP="${WEST_TOP:-$HOME/zephyr-pse84}"
+TAG=tesa
+case "${1:-}" in
+    "") ;;
+    --kit) TAG=kit ;;
+    -h|--help) sed -n '5,14p' "$0"; exit 0 ;;
+    *) echo "unknown arg: $1" >&2; exit 2 ;;
+esac
+BUILD="${BUILD:-$WEST_TOP/builds/${TAG}-all}"
+
+if [ -z "${OOCD:-}" ]; then
+    for d in /Applications/ModusToolboxProgtools-*/openocd \
+             /opt/Tools/ModusToolboxProgtools-*/openocd \
+             "$HOME"/ModusToolboxProgtools-*/openocd; do
+        if [ -x "$d/bin/openocd" ]; then OOCD="$d"; fi
+    done
+fi
+[ -x "${OOCD:-}/bin/openocd" ] || {
+    echo "Infineon OpenOCD not found. Install ModusToolbox Programming Tools" >&2
+    echo "and set OOCD to its openocd directory." >&2; exit 1; }
+
+SUP="$WEST_TOP/zephyr/boards/infineon/kit_pse84_ai/support"
+IMAGES=(app_cm55/zephyr/zephyr.hex
+        app_cm33_nsr/zephyr/zephyr.hex
+        app_cm33_s/zephyr/zephyr.signed.hex)
+
+for i in "${IMAGES[@]}"; do
+    [ -f "$BUILD/$i" ] || { echo "missing $BUILD/$i: build first" >&2; exit 1; }
+done
+for i in "${IMAGES[@]}"; do
+    echo "== flashing $i"
+    "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" -f "$SUP/openocd.cfg" \
+        -c init -c "reset init" -c "flash write_image erase {$BUILD/$i}" \
+        -c "reset run" -c shutdown
+done
+echo "== Done. If the display stays dark, unplug the board and plug it in again."

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Waveshare 4.3 inch capacitive-touch DSI panel controller (RPi DSI
+  compatible). On-board micro at I2C address 0x45 gating panel power,
+  DSI bridge enable and backlight. Register map: 0x80 ID (0xC3/0xDE),
+  0x81 power (0x04), 0x85 enable (0x01), 0x86 brightness (0..255).
+
+compatible: "waveshare,4p3-dsi-panel"
+
+include: i2c-device.yaml
+
+properties:
+  display-controller:
+    type: phandle
+    description: |
+      GFXSS display controller node. The panel micro only responds after
+      the DSI link is powered, so init is ordered after this device.
+
+  brightness:
+    type: int
+    default: 255
+    description: Initial backlight brightness (0..255).

@@ -1,0 +1,36 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+menu "BENTO CM33-S application"
+
+config BENTO_SECURE_HANDOFF
+	bool "Hand the display peripherals to the non-secure world"
+	depends on TRUSTED_EXECUTION_SECURE
+	default y
+	help
+	  Completes the secure->non-secure PPC hand-off that the SoC's own
+	  routine leaves unfinished, and routes the 24 MHz reference clock to
+	  the MIPI D-PHY PLL. Both are required for the CM55 to drive the
+	  display; the PPC and the reference-clock mux are secure-only, so the
+	  work must run on the secure CM33 before the CM55 is released.
+
+module = BENTO_SECURE_HANDOFF
+module-str = bento_secure_handoff
+source "subsys/logging/Kconfig.template.log_config"
+
+config BENTO_QWA309_PPC
+	bool "Extra secure-side PPC/clock enables for the TESAIoT base board"
+	depends on BENTO_SECURE_HANDOFF
+	default y if $(dt_nodelabel_enabled,tesaiot_qwa309)
+	help
+	  Grants the non-secure world access to the extra peripherals the
+	  TESAIoT (QWA309) base board adds — AutAnalog/LPPASS (pots), CANFD,
+	  the header SCB/TCPWM, and the base-board leg of SCB5 — plus any
+	  secure-only clock/power enables those blocks need. Selected
+	  automatically when the tesa,qwa309 carrier marker is present in the
+	  devicetree (i.e. -DSHIELD=tesaiot_base); left off for the bare
+	  KIT_PSE84_AI so its secure image is byte-identical.
+
+endmenu
+
+source "Kconfig.zephyr"

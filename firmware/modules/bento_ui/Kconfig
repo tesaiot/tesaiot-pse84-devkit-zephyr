@@ -1,0 +1,201 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# BENTO UI library sub-options. The CONFIG_BENTO_UI bool itself is declared
+# in the firmware top-level Kconfig; this fragment extends it with the LVGL
+# feature selects and the per-page / tuning options.
+
+config BENTO_UI
+	select LV_USE_LABEL
+	select LV_USE_BUTTON
+	select LV_USE_BAR
+	select LV_USE_SLIDER
+	select LV_USE_SWITCH
+	select LV_USE_CHECKBOX
+	select LV_USE_ARC
+	select LV_USE_SPINNER
+	select LV_USE_DROPDOWN
+	select LV_USE_TEXTAREA
+	select LV_USE_CHART
+	select LV_USE_CANVAS
+	select LV_USE_LINE
+	select LV_USE_SCALE
+	select LV_USE_SPAN
+	select LV_USE_IMGFONT
+	select LV_USE_FLEX
+	select LV_FONT_MONTSERRAT_12
+	select LV_FONT_MONTSERRAT_14
+	select LV_FONT_MONTSERRAT_16
+	select LV_FONT_MONTSERRAT_20
+	select LV_FONT_MONTSERRAT_24
+	select LV_FONT_MONTSERRAT_28
+	select LV_FONT_MONTSERRAT_36
+	select LV_FONT_UNSCII_8
+	select THAI_TEXT
+	select REBOOT
+
+if BENTO_UI
+
+config BENTO_UI_PAGE_DASHBOARD
+	bool "Sensor Dashboard page (cards + motion trends + compass)"
+	default y
+
+config BENTO_UI_PAGE_CONSOLE
+	bool "Playground page with console terminal (mini-HTML)"
+	default y
+
+config BENTO_UI_PAGE_MOTION
+	bool "Motion page (BMI270 accel/gyro charts + BMM350 compass)"
+	default y
+	help
+	  Standalone Motion page (accel/gyro live charts + Apple-style
+	  compass + tilt readout) driven by the sensor snapshot shim. Not on
+	  the DualBand home card row; reach it via BENTO_UI_BOOT_PAGE.
+
+config BENTO_UI_PAGE_ENVIRON
+	bool "Environment page (DPS368/SHT40 arc gauges + derived metrics)"
+	default y
+	help
+	  Standalone Environment page (pressure/temp/humidity arc gauges plus
+	  altitude/dew-point/heat-index/comfort) driven by the sensor snapshot
+	  shim. Not on the DualBand home card row; reach it via
+	  BENTO_UI_BOOT_PAGE.
+
+config BENTO_UI_PAGE_BTNRGB
+	bool "Touch & RGB page (QWA309 CapSense buttons/slider + DFR0522 matrix)"
+	default y
+	depends on DT_HAS_TESA_QWA309_ENABLED
+	help
+	  TESAIoT Dev Kit "Touch & RGB" page: live CapSense-4000T button/slider
+	  indicators (via the CM55-local capsense_ezi2c driver) and 8 color
+	  swatches that fill the physical DFR0522 16x8 RGB matrix. Auto-selected
+	  when the QWA309 carrier marker (tesa,qwa309) is present; absent on the
+	  bare kit, whose UI stays byte-identical.
+
+config BENTO_UI_PAGE_POTSW
+	bool "Pots & Switches page (QWA309 VR1-4 gauges + SW9/SW10)"
+	default y
+	depends on DT_HAS_TESA_QWA309_ENABLED
+	help
+	  TESAIoT Dev Kit "Pots & Switches" page: four VR1-4 arc gauges plus the
+	  two tactile switches SW9/SW10 read live on the CM55 via GPIO. The pots
+	  show "settling" until the AutAnalog SAR bring-up lands; the switches are
+	  live immediately. Auto-selected from the QWA309 carrier marker.
+
+config BENTO_UI_POTSW_SAR_PDL
+	bool "Read the pots through the Infineon AutAnalog SAR PDL"
+	depends on BENTO_UI_PAGE_POTSW
+	default y if !ARCH_POSIX
+	help
+	  On silicon the four pots are result registers of the free-running
+	  AutAnalog SAR, read through the vendor PDL. That PDL exists only
+	  for the real SoC, so the simulation harness reads the same four
+	  channels through the standard ADC API against adc_emul instead.
+	  The page above the read is identical either way, which is what
+	  lets the harness show the product's real menu.
+
+config BENTO_UI_PAGE_POTS
+	bool "Potentiometers page (QWA309 VR1-4 arc gauges)"
+	default y
+	depends on DT_HAS_TESA_QWA309_POTS_ENABLED
+	help
+	  TESAIoT Dev Kit "Potentiometers" page: four live arc gauges reading the
+	  QWA309 VR1-4 potentiometers on the AutAnalog SAR ADC. Auto-selected when
+	  the QWA309 carrier marker (tesa,qwa309) is present.
+
+config BENTO_UI_PAGE_BENTOCLAW
+	bool "BentoClaw agent status page"
+	default y if !DT_HAS_TESA_QWA309_ENABLED
+	help
+	  BentoClaw agent status page (connection / last command / AI response /
+	  agent statistics). Live data arrives over a CM33<->CM55 IPC pipe that
+	  is not ported to Zephyr yet, so the page shows its static chrome for
+	  now. Replaces the BentoClaw home-card placeholder.
+
+config BENTO_UI_PAGE_SMART_WATCH
+	bool "Smart Watch page (analog/digital/health watch faces)"
+	default y
+	help
+	  Static watch-face set (analog dial with live hands, digital HH:MM
+	  with blinking colon, and a health / heart-rate face) that replaces
+	  the SquareLine smartwatch_round demo. The original demo is not ported
+	  (LVGL-8-era, ~33k generated lines, >10 MB of embedded PNG hand/weather
+	  assets, PDL cy_rtc.h time source). The clock advances from a synthetic
+	  lv_tick-seeded time (the same fallback the original embed used when the
+	  RTC was unsynced); step count is estimated from the BMI270 snapshot and
+	  the weather temperature reads the SHT40 snapshot. Replaces the Smart
+	  Watch home-card placeholder.
+
+config BENTO_UI_PAGE_HSM
+	bool "HSM security dashboard page (OPTIGA Trust M)"
+	default y if !DT_HAS_TESA_QWA309_ENABLED
+	help
+	  OPTIGA Trust M security dashboard (chip identity / X.509 certificates /
+	  key store / health status / security counters, plus PIN pad, device-cert
+	  and crypto-benchmark overlays). Live values come from the OPTIGA chip
+	  over a CM33<->CM55 IPC pipe that is not ported to Zephyr yet, so the page
+	  renders its data-pending chrome (placeholder identity, "NOT CONNECTED"
+	  health, disabled action buttons). Replaces the HSM home-card placeholder.
+
+config BENTO_UI_PAGE_WIFI_CONNECT
+	bool "Wi-Fi Connect page (scan list + password keyboard + status tabs)"
+	default y
+	select LV_USE_TABVIEW
+	select LV_USE_KEYBOARD
+	select LV_USE_BUTTONMATRIX
+	select LV_USE_TEXTAREA
+	help
+	  macOS-style Wi-Fi setup page (aic_wifi UI): a scan-result sidebar with
+	  signal bars, TCP/IP + Hardware detail tabs, an on-screen password
+	  keyboard and connect/disconnect flow. The backend is the bento_ipc WiFi
+	  command/scan/status channel: the page sends SCAN/CONNECT/DISCONNECT to
+	  the CM33-NS radio core and renders the chunked scan results and link
+	  status pushed back over the same shared-SRAM ring. Receiving those needs
+	  BENTO_NET_IPC_RX (the CM55 ring drain) enabled on the 3-image build. The
+	  status message's wall-clock epoch also feeds the top-bar clock.
+
+config BENTO_UI_BOOT_PAGE
+	int "Boot directly into a page (debug/screenshot aid)"
+	default 0
+	range 0 19
+	help
+	  Page ID (page_id_t) to navigate to right after boot. 0 keeps the
+	  normal Home boot screen. Used to capture screenshots of inner
+	  pages on hardware without touch input. Leave at 0 for releases.
+
+config BENTO_UI_REFRESH_PERIOD_MS
+	int "Data snapshot refresh period (ms)"
+	default 250
+	range 33 5000
+	help
+	  Period of the lv_timer that latches feed values (sensors, net
+	  events, security info) into the LVGL thread and re-renders the
+	  active page.
+
+config BENTO_UI_CONSOLE_LINE_LEN
+	int "Console line buffer length (bytes)"
+	default 256
+	range 64 1024
+	help
+	  Per-message text capacity of the console k_msgq. Longer prints
+	  are truncated.
+
+config BENTO_UI_CONSOLE_QUEUE_LEN
+	int "Console message queue depth"
+	default 32
+	range 4 128
+
+config BENTO_UI_WIDGET_TRANSPORT
+	bool "Remote widget control surface (bento_widget_* API)"
+	default n
+	help
+	  Builds the widget manager that backs the legacy remote UI opcode
+	  surface 0x50-0x66 (widget CRUD, POLL_EVENTS, charts, sprites).
+	  The transport that carried those opcodes is NOT ported yet, so
+	  with no in-image caller the manager is dead code that the linker
+	  discards - it is off by default. Enable it when a transport (or a
+	  native/game caller) uses the bento_widget_* API directly; sprite
+	  widgets additionally need a strong bento_sprite_create_hook.
+	  The v1 UI pages do not depend on this.
+
+endif # BENTO_UI

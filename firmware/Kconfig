@@ -1,0 +1,41 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+menu "BENTO Zephyr Firmware"
+
+config DISPLAY_GFXSS
+	bool "Infineon PSE84 GFXSS display driver (DC + MIPI DSI)"
+	depends on DISPLAY
+	help
+	  Out-of-tree display driver wrapping hal_infineon COMPONENT_GFXSS
+	  (Cy_GFXSS_Init / Cy_GFXSS_Set_FrameBuffer) and the PDL MIPI DSI host.
+
+config DISPLAY_WAVESHARE43
+	bool "Waveshare 4.3 inch DSI panel controller (I2C 0x45)"
+	depends on I2C
+	help
+	  Enable/backlight controller for the Waveshare 4.3" RPi DSI panel.
+
+config BENTO_UI
+	bool "BENTO UI library (widgets, console, pages)"
+	depends on LVGL
+
+config BENTO_IPC
+	bool "BENTO CM33<->CM55 IPC (status channel + mailbox)"
+
+config THAI_TEXT
+	bool "Thai text cluster shaping for LVGL"
+
+# orsource: optional — each area lands its Kconfig independently
+orsource "drivers/display/gfxss/Kconfig"
+orsource "drivers/display/waveshare43/Kconfig"
+orsource "drivers/input/ft5406_lvgl/Kconfig"
+orsource "drivers/input/capsense_ezi2c/Kconfig"
+orsource "drivers/led/dfr0522/Kconfig"
+orsource "modules/bento_ui/Kconfig"
+rsource "modules/bento_ipc/Kconfig"
+
+endmenu
+
+# VG-Lite GPU module (appended, keep last)
+rsource "modules/vglite/Kconfig"

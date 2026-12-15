@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * app_cm33_nsr — persistent-storage devicetree fragment (OPT-IN).
+ *
+ * Pair this with storage.conf. It is NOT auto-applied: the file name does not
+ * match <board>[_<qualifiers>][_<revision>].overlay, which is the only pattern
+ * zephyr_file(CONF_FILES ... DTS) constructs inside an application `boards/`
+ * directory, so the default nsr build never sees it. Pass it explicitly:
+ *
+ *   west build -p always -d builds/nsr-stor \
+ *     -b kit_pse84_ai/pse846gps2dbzc4a/m33/ns firmware/app_cm33_nsr -- \
+ *     -DZEPHYR_EXTRA_MODULES=firmware -DSHIELD=tesaiot_base \
+ *     -DEXTRA_CONF_FILE="wifi.conf;storage.conf" \
+ *     -DEXTRA_DTC_OVERLAY_FILE=firmware/app_cm33_nsr/boards/storage_rram.overlay
+ *
+ * WHY SO SMALL: the RRAM controller, the rram0 soc-nv-flash node and the
+ * storage_partition_rram partition are ALREADY declared by the board since
+ * Zephyr v4.5.0 (upstream 21a6121, kit_pse84_ai_memory_map_rram.dtsi, included
+ * by kit_pse84_ai_m33_ns.dts). Declaring them again here would be a duplicate
+ * definition, not an addition. All that is
+ * missing to make the settings subsystem land on RRAM is the chosen property
+ * below — everything else is Kconfig, and lives in storage.conf.
+ *
+ * WHY THE CHOSEN PROPERTY IS MANDATORY, NOT COSMETIC:
+ * subsys/settings/src/settings_zms.c:21-25 resolves its partition as
+ *
+ *   #if DT_HAS_CHOSEN(zephyr_settings_partition)
+ *   #define SETTINGS_PARTITION DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition))
+ *   #else
+ *   #define SETTINGS_PARTITION PARTITION_ID(storage_partition)
+ *   #endif
+ *
+ * and `storage_partition` on this board is NOT the RRAM one — it is the 1 MB
+ * region at offset 0 of the 64 MB QSPI part (boards/infineon/kit_pse84_ai/
+ * kit_pse84_ai_memory_map.dtsi:105-109). Without this chosen property the
+ * settings backend silently binds to QSPI, where it is doubly broken: the QSPI
+ * write-block-size is 256 and zms_mount_internal() rejects anything above
+ * ZMS_BLOCK_SIZE (32) at subsys/kvss/zms/zms.c:1650, and all three images XIP
+ * from that same SMIF device with no __ramfunc anywhere in the flash drivers, so
+ * a write would stall the bus out from under every core. Point it at RRAM.
+ */
+
+/ {
+	chosen {
+		zephyr,settings-partition = &storage_partition_rram;
+	};
+};

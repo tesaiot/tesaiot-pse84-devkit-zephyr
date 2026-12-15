@@ -1,0 +1,25 @@
+/*
+ * The CM55 half of the shield overlay hangs its devices off &scb5, but does not
+ * itself turn that SCB into an I2C controller — the application does, because
+ * SCB5 is the shared display bus and the panel/touch nodes live there too (see
+ * app_cm55's overlay). Without that, the shield's children inherit the SoC
+ * defaults (#address-cells = 2) and their 1-cell `reg` fails devicetree
+ * validation.
+ *
+ * This test is not the display application, so it supplies the minimum the
+ * shield needs to resolve: SCB5 as an I2C controller with the real bus pins
+ * (infineon,i2c requires pinctrl-0). Everything else — clocks, the panel, the
+ * touch controller — stays the application's business.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&scb5 {
+	compatible = "infineon,i2c";
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	pinctrl-0 = <&p17_0_scb5_i2c_scl &p17_1_scb5_i2c_sda>;
+	pinctrl-names = "default";
+};

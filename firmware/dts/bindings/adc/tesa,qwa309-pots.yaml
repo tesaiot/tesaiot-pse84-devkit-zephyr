@@ -1,0 +1,18 @@
+# Copyright (c) 2026 TESA (Thai Embedded Systems Association)
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Aggregate node for the four QWA309 potentiometers (VR1-4). Groups the four
+  AutAnalog SAR GPIO channels (4-7 = P15.4-7) as io-channels so the page_pots
+  reader can pull them with ADC_DT_SPEC_GET_BY_IDX. Carries no registers of its
+  own; it is glue over the in-tree infineon,autanalog-sar-adc controller.
+
+compatible: "tesa,qwa309-pots"
+
+include: base.yaml
+
+properties:
+  io-channels:
+    type: phandle-array
+    required: true
+    description: The four SAR ADC channels for VR1-4, in order.

@@ -1,0 +1,26 @@
+# Infineon PSE84 GFXSS display driver options
+#
+# SPDX-License-Identifier: Apache-2.0
+
+if DISPLAY_GFXSS
+
+config DISPLAY_GFXSS_INIT_PRIORITY
+	int "GFXSS display driver init priority"
+	default 85
+	help
+	  POST_KERNEL init priority for the GFXSS display driver. Must be
+	  higher (later) than the I2C driver priority and lower (earlier)
+	  than the Waveshare panel controller priority.
+
+config DISPLAY_GFXSS_FLUSH_TIMEOUT_MS
+	int "Frame flush watchdog timeout (ms)"
+	default 500
+	help
+	  Maximum time display_write() waits for the DC frame-done interrupt
+	  after a framebuffer flip. A normal flush completes within one
+	  vertical refresh (about 17 ms at 60 Hz). If the DC interrupt is
+	  lost the flush is force-completed after this timeout so LVGL never
+	  deadlocks waiting for a flush; the cost is one dropped frame.
+	  Mirrors the 500 ms flush watchdog of the MTB reference firmware.
+
+endif # DISPLAY_GFXSS

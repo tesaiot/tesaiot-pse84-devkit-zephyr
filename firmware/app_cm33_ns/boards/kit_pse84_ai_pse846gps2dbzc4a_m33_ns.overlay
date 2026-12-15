@@ -1,0 +1,76 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * BENTO — internal RRAM settings storage for the CM33 non-secure (TF-M) build.
+ *
+ * Since upstream zephyr 21a6121 (in v4.5.0) kit_pse84_ai_m33_ns.dts includes
+ * kit_pse84_ai_memory_map_rram.dtsi, which enables rram_controller@42200000 /
+ * rram0@22000000 and declares storage_partition_rram at 0x51000 (72 KB) - the
+ * layout this overlay used to declare itself. Only the chosen property remains.
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		zephyr,settings-partition = &storage_partition_rram;
+	};
+};
+
+/*
+ * BENTO — WiFi (AIROC CYW55513 over SDIO/SDHC0) for the CM33-NS net image.
+ *
+ * The m33/ns board view (kit_pse84_ai_m33_ns.dts) enables scb4/bt_hci_uart
+ * for BLE but NOT sdhc0 — that lives only in kit_pse84_ai_m55.dts. Mirror
+ * the m55 SDIO block here so the WiFi driver binds on the non-secure core.
+ * The pinctrl node labels (p21_0_sdhc0_card_cmd, p12_* ...) and their bias
+ * settings come from the shared kit_pse84_ai_common-pinctrl.dtsi, already in
+ * the m33/ns build. sdhc0 / peri1_group2_8bit_0 / gpio_prt12 / gpio_prt21
+ * are the non-secure SoC nodes (pse84.dtsi / system_clocks.dtsi).
+ */
+&peri1_group2_8bit_0 {
+	status = "okay";
+	clock-div = <2>;
+};
+
+&sdhc0 {
+	status = "okay";
+
+	/* SDIO pins */
+	pinctrl-0 = <&p21_0_sdhc0_card_cmd &p12_0_sdhc0_clk_card &p12_1_sdhc0_card_dat_3to0
+		     &p12_2_sdhc0_card_dat_3to0 &p12_4_sdhc0_card_dat_3to0
+		     &p12_5_sdhc0_card_dat_3to0>;
+	pinctrl-names = "default";
+
+	clocks = <&peri1_group2_8bit_0>;
+	bus-width = <4>;
+	max-bus-freq = <50000000>;
+	min-bus-freq = <400000>;
+	power-delay-ms = <1000>;
+	no-1-8-v;
+
+	/* Wi-Fi configuration */
+	airoc-wifi {
+		status = "okay";
+		compatible = "infineon,airoc-wifi";
+
+		/* Wi-Fi control GPIOs */
+		wifi-reg-on-gpios = <&gpio_prt11 4 GPIO_ACTIVE_HIGH>;
+		wifi-host-wake-gpios = <&gpio_prt11 6 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&gpio_prt11 {
+	status = "okay";
+};
+
+&gpio_prt12 {
+	status = "okay";
+};
+
+&gpio_prt21 {
+	status = "okay";
+};

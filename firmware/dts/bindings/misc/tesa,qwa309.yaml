@@ -1,0 +1,13 @@
+# Copyright (c) 2026 TESA (Thai Embedded Systems Association)
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  TESAIoT Dev Kit carrier-board (QWA309) identity marker.
+
+  A resource-less marker node. Its presence signals that the build targets the
+  TESAIoT base board rather than the bare KIT_PSE84_AI. It is the single
+  devicetree-visible discriminator for carrier-only firmware, consumed via
+  DT_HAS_TESA_QWA309_ENABLED (C) and $(dt_compat_enabled,tesa,qwa309) (Kconfig).
+  It faithfully mirrors the MPY firmware's BSP_HAS_QWA309_BASEBOARD build gate.
+
+compatible: "tesa,qwa309"

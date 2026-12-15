@@ -1,0 +1,24 @@
+# The CM55 UI build profile for the 3-image system, as a single -S flag.
+#
+# The fragments live next to the application that owns them (app_cm55) and stay
+# the single source of truth; this snippet only names them, so there is no
+# second copy to drift.
+#
+# The appends are scoped to the CM55 targets rather than declared globally:
+# sysbuild forwards SNIPPET to every image it builds, and the CM33 helper image
+# (enable_cm55) neither has these Kconfig symbols nor owns the panel.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: tesaiot-nouart
+description: |
+  Builds the CM55 LVGL image for the 3-image TESAIoT system: cooperative
+  FT5406 touch polled from the LVGL thread, and no UART console — the CM33
+  non-secure image owns SCB2, so the panel core must not drive it.
+boards:
+  "/kit_pse84_ai/.*/m55/":
+    append:
+      EXTRA_CONF_FILE:
+        - ../../app_cm55/touch.conf
+        - ../../app_cm55/nouart.conf
+      EXTRA_DTC_OVERLAY_FILE: ../../app_cm55/nouart.overlay

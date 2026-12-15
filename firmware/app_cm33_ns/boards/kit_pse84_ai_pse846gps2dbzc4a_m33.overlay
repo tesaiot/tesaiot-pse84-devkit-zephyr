@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * BENTO — internal RRAM settings storage for the plain (secure) CM33 build.
+ *
+ * kit_pse84_ai does not declare the RRAM controller; layout copied from
+ * kit_pse84_eval_memory_map.dtsi (RRAM 512 KB):
+ *   0x00000-0x10FFF reserved (extended boot)
+ *   0x11000-0x50FFF reserved (bootloader area)
+ *   0x51000-0x62FFF storage (72 KB) — used here for settings/ZMS
+ *   0x63000-0x7FFFF reserved (security)
+ *
+ * Secure-alias base addresses (plain m33 target runs secure).
+ */
+
+/ {
+	chosen {
+		zephyr,settings-partition = &bento_storage;
+	};
+
+	rram_controller: rram_controller@52200000 {
+		compatible = "infineon,rram-controller";
+		reg = <0x52200000 0x10000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		status = "okay";
+
+		rram0: rram0@32000000 {
+			compatible = "soc-nv-flash";
+			reg = <0x32000000 DT_SIZE_K(512)>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges = <0x0 0x32000000 DT_SIZE_K(512)>;
+			write-block-size = <16>;
+			erase-block-size = <16>;
+			status = "okay";
+
+			partitions {
+				#address-cells = <1>;
+				#size-cells = <1>;
+				ranges;
+
+				bento_storage: storage_rram@51000 {
+					compatible = "zephyr,mapped-partition";
+					label = "storage-rram";
+					reg = <0x51000 0x12000>;
+				};
+			};
+		};
+	};
+};

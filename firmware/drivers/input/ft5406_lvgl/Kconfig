@@ -1,0 +1,16 @@
+# Cooperative FT5406 / FT5336 touch -> LVGL indev
+#
+# SPDX-License-Identifier: Apache-2.0
+
+config BENTO_TOUCH
+	bool "Cooperative FT5406/FT5336 touch polled from the LVGL thread"
+	depends on BENTO_UI && I2C
+	default n
+	help
+	  Poll the FT5406 capacitive touch controller directly from the LVGL
+	  indev read callback (LVGL thread), sharing the panel's I2C bus. This
+	  mirrors the reference firmware and avoids the Zephyr input subsystem
+	  (CONFIG_INPUT_FT5336 + INPUT_MODE_THREAD), whose work/dispatch path
+	  faults on this CM55. Requires the "focaltech,ft5336" node (label
+	  ft5406) with screen-width/height and optional inverted-x/-y. Call
+	  bento_touch_start() from the LVGL thread once the UI screens exist.

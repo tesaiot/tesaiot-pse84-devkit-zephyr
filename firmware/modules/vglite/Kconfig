@@ -1,0 +1,105 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# BENTO VG-Lite (Vivante GCNANO) Zephyr glue for Infineon PSE84 GFXSS
+#
+# Sources come from hal_infineon:
+#   mtb-dsl-pse8xxgp/pdl/drivers/third_party/COMPONENT_GFXSS/vsi/gcnano
+# This module compiles the VGLite user API + VGLiteKernel and provides a
+# Zephyr port of the kernel OS abstraction layer (vg_lite_hal_*).
+
+menuconfig BENTO_VGLITE
+	bool "BENTO VG-Lite GPU library (GFXSS GCNANO) with Zephyr OS glue"
+	default n
+	depends on SOC_SERIES_PSE84
+	help
+	  Compile the Vivante VGLite user-space library and VGLiteKernel from
+	  hal_infineon (mtb-dsl-pse8xxgp COMPONENT_GFXSS third_party) together
+	  with a Zephyr port of the kernel OS abstraction (contiguous heap,
+	  GPU interrupt, delays, register access).
+
+	  The GFXSS block (power/clock to the GPU) must be initialised first,
+	  e.g. by the BENTO GFXSS display driver calling Cy_GFXSS_Init().
+	  Call bento_vglite_init(hor_res, ver_res) afterwards; it wires the
+	  GPU IRQ, seeds the contiguous heap and runs vg_lite_init().
+
+	  Requires a kernel heap (CONFIG_HEAP_MEM_POOL_SIZE >= 8192) for the
+	  internal heap-node bookkeeping allocations.
+
+if BENTO_VGLITE
+
+config BENTO_VGLITE_REG_BASE
+	hex "GCNANO GPU register base address"
+	default 0x44800800
+	help
+	  AHB base of the GCNANO register file. On PSE84 the GFXSS block is
+	  at 0x44800000 and the GPU register window (GFXSS_GFXSS_GPU_GCNANO)
+	  at 0x44800800 (see pse846gps2dbzc4a.h).
+
+config BENTO_VGLITE_IRQ_NUM
+	int "GFXSS GPU interrupt number"
+	default 139 if CPU_CORTEX_M55
+	default 162
+	help
+	  gfxss_interrupt_gpu_IRQn from the PSE84 device header:
+	  139 in the CM55 interrupt map, 162 in the CM33 map
+	  (pse846gps2dbzc4a.h).
+
+config BENTO_VGLITE_IRQ_PRIO
+	int "GFXSS GPU interrupt priority"
+	default 2
+
+config BENTO_VGLITE_HEAP_SIZE
+	hex "Contiguous GPU heap size in bytes"
+	default 0x200000
+	help
+	  Size of the contiguous memory pool handed to the VGLite kernel for
+	  command buffers, tessellation buffers and GPU-visible allocations.
+	  The MTB reference firmware reserves roughly 2 MB in SOCMEM
+	  (.cy_gpu_buf).
+
+choice BENTO_VGLITE_HEAP_PLACEMENT
+	prompt "GPU heap placement"
+	default BENTO_VGLITE_HEAP_FIXED
+
+config BENTO_VGLITE_HEAP_FIXED
+	bool "Fixed SOCMEM address (no linker involvement)"
+	help
+	  Use an absolute SOCMEM address as the GPU heap. Nothing is placed
+	  by the linker; the region must be kept free of other users by
+	  convention (coordinate with the display frame buffers).
+
+config BENTO_VGLITE_HEAP_STATIC
+	bool "Static array in the image (.noinit)"
+	help
+	  Reserve the heap as a static 128-byte-aligned array. Only viable
+	  when the core's data RAM can hold BENTO_VGLITE_HEAP_SIZE bytes
+	  (the default CM55 m55_data region is only 256 kB - shrink the heap
+	  or move zephyr,sram before selecting this).
+
+endchoice
+
+config BENTO_VGLITE_HEAP_ADDR
+	hex "GPU heap base address (fixed placement)"
+	depends on BENTO_VGLITE_HEAP_FIXED
+	default 0x26200000
+	help
+	  SOCMEM window used for the VGLite contiguous heap. PSE84 SOCMEM is
+	  0x26000000..0x26500000 (5 MB); the CM55 Zephyr image data RAM
+	  (m55_data) occupies 0x26100000..0x26140000. The default window
+	  0x26200000..0x26400000 avoids both. Must be 128-byte aligned and
+	  must not overlap the display frame buffers.
+
+config BENTO_VGLITE_GPU_MEM_BASE
+	hex "GPU address-space offset added to CPU addresses"
+	default 0x0
+	help
+	  Offset between CPU logical addresses and GPU bus addresses.
+	  0 on PSE84 (the MTB reference firmware uses GPU_MEM_BASE = 0x0).
+
+config BENTO_VGLITE_LOG_LEVEL
+	int "VGLite HAL log level"
+	default 3
+	range 0 4
+
+endif # BENTO_VGLITE

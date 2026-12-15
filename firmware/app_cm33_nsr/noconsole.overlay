@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Debug pairing: free SCB2 so the CM55 can own the console. Disable uart2 on the
+ * CM33-NS and drop its console/shell chosen. */
+/ {
+	chosen {
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+	};
+};
+&uart2 { status = "disabled"; };

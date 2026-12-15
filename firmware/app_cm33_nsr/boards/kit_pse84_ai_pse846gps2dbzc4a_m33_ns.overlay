@@ -1,0 +1,69 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * app_cm33_nsr radio overlay — WiFi (AIROC CYW55513 over SDIO/SDHC0) on the CM33
+ * non-secure core. The m33/ns board view enables scb4 (BLE) but not sdhc0 (that
+ * lives only in kit_pse84_ai_m55.dts), so mirror the SDIO block here. Pinctrl
+ * node labels come from the shared kit_pse84_ai_common-pinctrl.dtsi already in
+ * the m33/ns build. SDHC0/SCB4 are PPC-assigned non-secure — this is exactly the
+ * hardware the non-secure context exists to own. BLE (scb4) is added later.
+ */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&peri1_group2_8bit_0 {
+	status = "okay";
+	clock-div = <2>;
+};
+
+&sdhc0 {
+	status = "okay";
+
+	pinctrl-0 = <&p21_0_sdhc0_card_cmd &p12_0_sdhc0_clk_card &p12_1_sdhc0_card_dat_3to0
+		     &p12_2_sdhc0_card_dat_3to0 &p12_4_sdhc0_card_dat_3to0
+		     &p12_5_sdhc0_card_dat_3to0>;
+	pinctrl-names = "default";
+
+	clocks = <&peri1_group2_8bit_0>;
+	bus-width = <4>;
+	max-bus-freq = <50000000>;
+	min-bus-freq = <400000>;
+	power-delay-ms = <1000>;
+	no-1-8-v;
+
+	airoc-wifi {
+		status = "okay";
+		compatible = "infineon,airoc-wifi";
+
+		wifi-reg-on-gpios = <&gpio_prt11 4 GPIO_ACTIVE_HIGH>;
+		/* host-wake OOB IRQ omitted on purpose (polling mode): whd_wifi_on()
+		 * times out (WHD_TIMEOUT) with it, likely because the port-11 GPIO
+		 * interrupt isn't delivered to the non-secure core. Test polling first. */
+		/* wifi-host-wake-gpios = <&gpio_prt11 6 GPIO_ACTIVE_HIGH>; */
+	};
+};
+
+&gpio_prt11 {
+	status = "okay";
+};
+
+&gpio_prt12 {
+	status = "okay";
+};
+
+&gpio_prt21 {
+	status = "okay";
+};
+
+/*
+ * On-chip RRAM for persistent WiFi credentials (non-secure view) is described by
+ * the board itself since upstream zephyr 21a6121 (in v4.5.0):
+ * kit_pse84_ai_m33_ns.dts includes kit_pse84_ai_memory_map_rram.dtsi, which
+ * enables rram_controller@42200000 / rram0@22000000 and declares the 72 KB
+ * storage_partition_rram at offset 0x51000 - the same label, offset and size this
+ * overlay used to declare itself. wifi_creds.c and storage_rram.overlay consume
+ * that label unchanged. Re-declaring the nodes here would now be a duplicate-label
+ * devicetree error.
+ */

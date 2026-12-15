@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Declarative description of the out-of-tree module patches carried by this
+# repository. Consumed by "west patch" (zephyr/scripts/west_commands/patch.py,
+# schema zephyr/scripts/schemas/patch-schema.yml).
+#
+# The patch files themselves live in ../patches; see ../patches/README.md for
+# the operator workflow and ../docs/UPSTREAM_ISSUES.md for the upstream story.
+
+# "git clean -d -f -x" is the schema default and would delete every untracked
+# file in a module - including west blobs (hal_infineon WHD/BT firmware) and any
+# build output left inside a module tree. Reverting the tracked files that the
+# patches touch is the whole job, so the clean step is disabled.
+clean-command: ""
+checkout-command: "git checkout ."
+
+patches:
+  # ---------------------------------------------------------------------------
+  # zephyr
+  # ---------------------------------------------------------------------------
+  # Diff headers in this file are "a/zephyr/soc/..." (produced against the west
+  # workspace root), while west patch runs git apply with cwd = <workspace>/zephyr.
+  # -p2 strips both "a/" and "zephyr/".
+  - path: soc-pse84-m33-ns-launch.patch
+    sha256sum: f53697a531ab8d743f70575aa083a8ce656e96385cddfeb7abd2444f7d3bb7ec
+    module: zephyr
+    author: wiroon
+    email: 26322+wiroon@users.noreply.github.com
+    date: 2026-07-17
+    apply-command: git apply -p2
+    upstreamable: true
+    comments: |
+      Adds CONFIG_SOC_PSE84_M33_NS_LAUNCH to soc/infineon/edge/pse84 and, at the
+      tail of ifx_pse84_cm55_startup(), replaces the terminal for(;;) with a
+      one-way TrustZone-M secure->non-secure branch into the CM33 non-secure
+      image at the m33_xip partition. This is the mechanism the whole
+      custom-secure 3-image product rests on: it gives the CM33 a non-secure
+      context that can own SDHC0/SCB4 (WiFi/BLE) without TF-M.
+
+      With the Kconfig off the preprocessed source is identical to the stock
+      2-image baseline, which is why app_cm55 stays byte-identical.
+
+      Upstreamable as-is: gated, self-contained, mirrors the vendor reference
+      proj_cm33_s. Submit after the pinned revision is rebased onto a Zephyr
+      release branch.
+    custom:
+      required-by:
+        - app_cm33_s
+        - app_cm33_nsr
+      silicon-proven: true
+
+  # ---------------------------------------------------------------------------
+  # modules/hal/infineon
+  # ---------------------------------------------------------------------------
+  - path: zephyr-ifx-cycfg-socmem-ns.patch
+    sha256sum: 51b5e9930ecd6a423d9460eddea3b1fc988ce85309391a211e4c3754a230d0dc
+    module: modules/hal/infineon
+    author: wiroon
+    email: 26322+wiroon@users.noreply.github.com
+    date: 2026-07-17
+    upstreamable: false
+    comments: |
+      Moves the four SOCMEM PPC1 regions (SOCMEM_BOOT and SRAM_MPC0
+      MAIN/PC/ROT) out of the secure region array M33S_ppc_1_regions[] into the
+      non-secure array M33_M55_ppc_1_regions[] (counts 69->65 / 93->97) in
+      zephyr-ifx-cycfg/pse84/kit_pse84_ai, so the CM55 display controller can
+      read its framebuffer out of SOCMEM. Without it the panel scans black -
+      see KNOWHOW section 4.
+
+      Not upstreamable in this form: cycfg_system.{c,h} and cycfg_ppc.h are
+      generated from the board design database, so a hand-edited diff would be
+      lost at the next regeneration. The upstream fix is to correct the
+      kit_pse84_ai design so SOCMEM is emitted non-secure. Kept as a patch until
+      that lands.
+
+      Belongs to the TF-M route, which the custom-secure route superseded; the
+      shipping path sets the same regions at runtime from
+      app_cm33_s/src/ppc_ns_regions.c.
+    custom:
+      required-by:
+        - app_cm33_ns
+      silicon-proven: false
+
+  # ---------------------------------------------------------------------------
+  # modules/tee/tf-m/trusted-firmware-m
+  # ---------------------------------------------------------------------------
+  - path: tfm-pse84-cycfg-socmem-ns.patch
+    sha256sum: 81ed8b623c857495783e73f6d611a16658a830fa44527e9524ca11a7b0ee7ee7
+    module: modules/tee/tf-m/trusted-firmware-m
+    author: wiroon
+    email: 26322+wiroon@users.noreply.github.com
+    date: 2026-07-17
+    upstreamable: false
+    comments: |
+      The same SOCMEM-to-non-secure move applied to TF-M's own copy of the
+      generated board configuration under
+      platform/ext/target/infineon/pse84/epc2/board/shared/design/default.
+      When TF-M provides the SPE it performs the PPC hand-off itself, so the
+      hal_infineon patch alone is not enough.
+
+      Same generated-source caveat as zephyr-ifx-cycfg-socmem-ns.patch, and the
+      same TF-M-route-only scope.
+    custom:
+      required-by:
+        - app_cm33_ns
+      silicon-proven: false

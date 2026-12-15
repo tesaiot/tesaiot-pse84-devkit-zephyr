@@ -1,0 +1,37 @@
+# TESAIoT consolidated build — sysbuild configuration.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+source "share/sysbuild/Kconfig"
+
+menu "TESAIoT consolidated build"
+
+config TESAIOT_SHIELD
+	string "Shield applied to the three product images"
+	default "tesaiot_base"
+	help
+	  Shield passed to every product image (CM55, CM33-NS radio,
+	  CM33-Secure). "tesaiot_base" selects the TESAIoT Dev Kit (QWA309
+	  base board). Set to the empty string to build the bare KIT_PSE84_AI
+	  variant, which is what firmware/scripts/build_tesaiot.sh --kit does.
+
+	  The shield is applied per image, never globally, so the coordinator
+	  domain stays shield-free.
+
+config TESAIOT_IMAGE_CM55
+	bool "Build the CM55 UI image (app_cm55)"
+	default y
+
+config TESAIOT_IMAGE_CM33_NSR
+	bool "Build the CM33 non-secure radio image (app_cm33_nsr)"
+	default y
+
+config TESAIOT_IMAGE_CM33_SECURE
+	bool "Build the CM33 secure image (app_cm33_s)"
+	default y
+	help
+	  The secure image releases the other two cores and must be programmed
+	  LAST, from zephyr.signed.hex. Disabling it produces a build that can
+	  never boot the board on its own.
+
+endmenu

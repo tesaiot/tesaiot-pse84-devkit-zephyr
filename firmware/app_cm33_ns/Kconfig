@@ -1,0 +1,43 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+menu "BENTO CM33-NS application"
+
+config BENTO_DISPLAY_BRINGUP
+	bool "Non-secure display bring-up (GFXSS clocks + D-PHY refclk + CM55 release)"
+	default n
+	help
+	  Under TF-M the display path lives on the non-secure core, mirroring
+	  the ModusToolbox proj_cm33_ns: enable the GFXSS peripheral-group
+	  clocks (GPU/DC/MIPI-DSI), route the 24 MHz D-PHY PLL reference to
+	  CLK_HF12, and release the CM55. TF-M's SPE must have handed the SOCMEM
+	  (BOOT + SRAM MPC) and GFXSS PPC regions to the non-secure domain.
+	  Enabled via display.conf (EXTRA_CONF_FILE) with the matching
+	  display.overlay so the baseline/net builds stay display-free.
+
+config BENTO_SENSOR_HUB
+	bool "Sensor hub (BMI270/DPS368/SHT4x) + IPC status feed"
+	default n
+
+config BENTO_PSA_DEMO
+	bool "PSA security demo (random, ITS, attestation)"
+	default n
+
+config BENTO_SETTINGS
+	bool "Persistent settings (settings subsystem on ZMS/RRAM)"
+	depends on SETTINGS
+	default n
+
+config BENTO_NET
+	bool "Tier-2 connectivity: WiFi + BLE NUS + MQTT (CYW55513)"
+	default n
+	help
+	  On CM33-NS the WiFi SDIO (SDHC0) and BLE HCI UART (SCB4) are
+	  non-secure-owned. Enabled via net.conf (EXTRA_CONF_FILE) so the
+	  baseline system build stays radio-free.
+
+rsource "src/net/Kconfig"
+
+endmenu
+
+source "Kconfig.zephyr"

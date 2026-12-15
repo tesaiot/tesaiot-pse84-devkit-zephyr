@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  DFRobot DFR0522 16x8 RGB LED matrix (write-only), controlled over I2C at
+  address 0x10. Frames are sent as a 51-byte register-style write
+  ([0x02, function, color, x, y, ...zero-padded]); function 0x01 = clear,
+  0x08 = set pixel, 0x09 = fill; color 0..7 (OFF/RED/GREEN/YELLOW/BLUE/
+  PURPLE/CYAN/WHITE); panel 16 wide x 8 tall. On the PSE84 AI Kit it shares
+  the display / touch I2C bus (SCB5, P17.0/P17.1) owned by the CM55 GFX task.
+
+compatible: "dfrobot,dfr0522"
+
+include: i2c-device.yaml

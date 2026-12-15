@@ -1,0 +1,65 @@
+--- a/zephyr/soc/infineon/edge/pse84/security_config/pse84_boot.c	2026-07-17 08:26:49.672397624 +0700
++++ b/zephyr/soc/infineon/edge/pse84/security_config/pse84_boot.c	2026-07-17 08:26:49.672515416 +0700
+@@ -7,6 +7,14 @@
+ 
+ #include "pse84_boot.h"
+ 
++#if defined(CONFIG_SOC_PSE84_M33_NS_LAUNCH)
++/* Function-pointer type for the one-way TrustZone-M secure->non-secure branch.
++ * The cmse_nonsecure_call attribute makes the compiler emit BXNS and scrub
++ * registers on the transition. -mcmse is applied to every secure-firmware object
++ * (CONFIG_ARM_SECURE_FIRMWARE) by arch/arm/core/cortex_m/tz/CMakeLists.txt. */
++typedef void (*ifx_ns_funcptr_t)(void) __attribute__((cmse_nonsecure_call));
++#endif
++
+ #if defined(CONFIG_SOC_PSE84_M55_ENABLE)
+ void ifx_pse84_cm55_startup(void)
+ {
+@@ -62,6 +70,27 @@
+ 	sys_clock_disable();
+ #endif
+ 
++#if defined(CONFIG_SOC_PSE84_M33_NS_LAUNCH)
++	/* One-way TrustZone-M secure->non-secure branch into the CM33 non-secure
++	 * image, mirroring the reference proj_cm33_s. All protection (SAU is applied
++	 * by cy_sau_init in soc_late_init_hook; MPC/PPC0/PPC1 above), NVIC-NS routing,
++	 * FPU-NS and the CM55 release have already run - identical to the 2-image
++	 * baseline up to this point. The non-secure vector table sits at the start of
++	 * the m33_xip partition (NS CBUS alias); word[0] is the initial NS MSP and
++	 * word[1] is the NS reset handler. Same DT pattern as the CM55 start address. */
++	{
++		uint32_t ns_base = DT_REG_ADDR(DT_NODELABEL(m33_xip));
++		uint32_t ns_msp = *((volatile uint32_t *)(ns_base));
++		ifx_ns_funcptr_t ns_reset =
++			(ifx_ns_funcptr_t)(*((volatile uint32_t *)(ns_base + 4U)));
++
++		__TZ_set_MSP_NS(ns_msp);
++		__DSB();
++		__ISB();
++		ns_reset();
++	}
++#endif
++
+ 	for (;;) {
+ 	}
+ }
+--- a/zephyr/soc/infineon/edge/pse84/Kconfig	2026-07-17 08:26:49.672779293 +0700
++++ b/zephyr/soc/infineon/edge/pse84/Kconfig	2026-07-17 08:26:49.672877293 +0700
+@@ -45,6 +45,17 @@
+ 	help
+ 	  This option enables the m55 core on pse84, by m33 core.
+ 
++config SOC_PSE84_M33_NS_LAUNCH
++	bool "CM33 secure image branches to a CM33 non-secure image"
++	depends on SOC_PSE84_M55_ENABLE && TRUSTED_EXECUTION_SECURE
++	help
++	  After protection setup (SAU/MPC/PPC), NVIC-NS routing, FPU-NS and the
++	  CM55 release, perform a one-way TrustZone-M secure->non-secure branch to
++	  the CM33 non-secure image linked at the m33_xip partition. This gives the
++	  CM33 a non-secure execution context (needed to run the WiFi/BLE radio,
++	  whose SDHC0/SCB4 peripherals are assigned non-secure). Off by default so
++	  the 2-image (secure + CM55) baseline stays byte-identical.
++
+ endif # SOC_SERIES_PSE84_M33
+ 
+ config SOC_PSE84_LPM_TIMER

@@ -1,0 +1,58 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+menu "BENTO CM55 application"
+
+config BENTO_NET
+	bool "Tier-2 connectivity: WiFi + BLE NUS + MQTT (CYW55513, same-core)"
+	default n
+
+rsource "src/net/Kconfig"
+
+# Enable the ADC subsystem when the QWA309 potentiometers' AutAnalog SAR node is
+# present (TESAIoT Dev Kit only). Set from the app image so it reaches the CM55
+# sysbuild image (a module `config ADC default` does not); off for the bare kit
+# (no SAR ADC node), so its image stays byte-identical.
+config ADC
+	default y if DT_HAS_INFINEON_AUTANALOG_SAR_ADC_ENABLED
+
+config BENTO_TRNG_SELFTEST
+	bool "Board check: draw from the MXCRYPTO TRNG at boot (result over SWD)"
+	depends on ENTROPY_HAS_DRIVER
+	default n
+
+config BENTO_SMOKE_RAW_ONLY
+	bool "Display smoke: hold a raw framebuffer frame, do not start LVGL"
+	default n
+	help
+	  First-light aid. Paints the framebuffer directly and keeps it on
+	  screen, isolating the GFXSS/DSI/panel path from LVGL rendering.
+
+config BENTO_SENSOR_FEED
+	bool "Read on-board sensors on CM55 and feed the UI"
+	depends on BENTO_UI && SENSOR
+	default y if BENTO_UI
+	help
+	  Poll BMI270 / DPS368 / SHT4x on i2c0 (separate from the display
+	  bus) and push live values into the UI via bento_ui_feed_sensor().
+
+config BENTO_MPY
+	bool "Tier-2 MicroPython playground backend hooks"
+	default n
+
+config BENTO_NET_IPC_RX
+	bool "Drain CM33-NS net/BLE status events and feed the UI top-bar icons"
+	depends on BENTO_IPC && BENTO_UI
+	default n
+	help
+	  CM55 receiver for the bento_ipc net-event channel: polls the shared-SRAM
+	  ring for the CM33-NS bento.net.ready/down + bento.ble.* JSON and calls
+	  bento_ui_feed_net_event(). Only meaningful in the 3-image WiFi/BLE system
+	  where CM33-NS runs the radio and pushes status. OFF for the standalone
+	  2-image build (no producer), so that build is unchanged.
+
+# CONFIG_BENTO_TOUCH lives with its driver: drivers/input/ft5406_lvgl/Kconfig
+
+endmenu
+
+source "Kconfig.zephyr"

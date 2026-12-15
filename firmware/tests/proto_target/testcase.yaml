@@ -1,0 +1,12 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags:
+    - bento
+    - ipc
+tests:
+  bento.ipc.proto.target:
+    build_only: true
+    platform_allow:
+      - kit_pse84_ai/pse846gps2dbzc4a/m33

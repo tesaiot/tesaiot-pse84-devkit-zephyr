@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * BENTO CM33-NS display bring-up overlay (TF-M m33/ns).
+ *
+ * Route path_mux4 to the external 24 MHz crystal, the D-PHY PLL reference. The
+ * mux source must be set in the devicetree because the clock-control driver
+ * re-applies the devicetree value after any code that runs earlier. Mirrors the
+ * secure app_cm33_s m33 overlay. Applied only for the display build via
+ * EXTRA_DTC_OVERLAY_FILE so the radio-free/net builds stay untouched.
+ */
+
+#include <zephyr/dt-bindings/clock/ifx_clock_source_pse8xx.h>
+
+&path_mux4 {
+	source-path = <IFX_CAT1_CLKPATH_IN_EXT>;
+};

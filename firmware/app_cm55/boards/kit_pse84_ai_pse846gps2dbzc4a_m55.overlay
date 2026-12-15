@@ -1,0 +1,161 @@
+/*
+ * KIT_PSE84_AI CM55 display stack: GFXSS (DC + DSI) + Waveshare 4.3"
+ * panel controller + FT5406 touch on SCB5, framebuffers in SOCMEM.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		zephyr,display = &gfxss;
+		zephyr,touch = &ft5406;
+	};
+
+	/*
+	 * Double-buffered RGB565 scan-out: 2 x 832 x 480 x 2 B = 0x186000.
+	 * SOCMEM spans 0x26000000..0x26500000; the m55 image already uses
+	 * 0x26100000..0x2613ffff (m55_data), so place the framebuffers at
+	 * 0x26200000. NOCACHE: the CM55 D-cache is enabled and the DC reads
+	 * this memory directly, write-back caching would tear/stale frames.
+	 */
+	lvgl_fb: memory@26200000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x26200000 0x186000>;
+		zephyr,memory-region = "SOCMEM_FB";
+		zephyr,memory-attr = <( DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE) )>;
+	};
+
+	/* LVGL heap, in free SOCMEM after the framebuffers. NOCACHE like the other
+	 * SOCMEM windows: the CM55 D-cache is not coherent for this memory. */
+	lvgl_heap: memory@263a6000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x263a6000 0x150000>;
+		zephyr,memory-region = "LVGL_HEAP";
+		zephyr,memory-attr = <( DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE) )>;
+	};
+
+	soc {
+		/*
+		 * CM55 IRQ map: 139 GPU, 140 DC, 141 MIPIDSI. DC gets a
+		 * higher priority than the SCBs so vsync completion is not
+		 * starved (a missed DC IRQ costs a 500 ms flush timeout).
+		 */
+		gfxss: gfxss@44800000 {
+			compatible = "infineon,pse84-gfxss";
+			reg = <0x44800000 0x4000>;
+			interrupts = <139 4>, <140 2>, <141 4>;
+			interrupt-names = "gpu", "dc", "dsi";
+			width = <832>;
+			height = <480>;
+			framebuffer-region = <&lvgl_fb>;
+			disable-gpu;
+
+			dsi-lanes = <1>;
+			dsi-per-lane-mbps = <810>;
+			pixel-clock-khz = <33768>;
+			hsync-len = <10>;
+			hfp = <210>;
+			hbp = <20>;
+			vsync-len = <5>;
+			vfp = <20>;
+			vbp = <20>;
+			status = "okay";
+		};
+	};
+
+	lvgl_pointer {
+		compatible = "zephyr,lvgl-pointer-input";
+		input = <&ft5406>;
+	};
+
+	/*
+	 * BMM350 magnetometer (compass). On this board it hangs off the I3C
+	 * controller pins P3[0]=SCL / P3[1]=SDA, and Zephyr has no Infineon I3C
+	 * driver — but the BMM350 is I2C-legacy compatible and the board has
+	 * external 4.7k pull-ups (R204/R205) on the 1.8 V rail, so we drive it
+	 * with GPIO-bitbang I2C. i3c0 stays disabled so it never claims P3.
+	 */
+	bmm_i2c: i2c-bmm350 {
+		compatible = "gpio-i2c";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		scl-gpios = <&gpio_prt3 0 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+		sda-gpios = <&gpio_prt3 1 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+		clock-frequency = <I2C_BITRATE_STANDARD>;
+		status = "okay";
+
+		bmm350: magnetometer@15 {
+			compatible = "bosch,bmm350";
+			reg = <0x15>;      /* ADSEL=HIGH on KIT_PSE84_AI */
+			odr = "25";        /* matches the reference 25 Hz */
+			osr = <4>;         /* matches the reference AVG_4 */
+			status = "okay";
+		};
+	};
+};
+
+&gpio_prt3 {
+	status = "okay";
+};
+
+/* Display SCB: panel controller + touch share SCB5 (MTB DISPLAY_I2C). */
+disp_i2c: &scb5 {
+	compatible = "infineon,i2c";
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	clocks = <&peri0_group1_16bit_2>;
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+
+	pinctrl-0 = <&p17_0_scb5_i2c_scl &p17_1_scb5_i2c_sda>;
+	pinctrl-names = "default";
+
+	ws43_panel: panel@45 {
+		compatible = "waveshare,4p3-dsi-panel";
+		reg = <0x45>;
+		display-controller = <&gfxss>;
+		brightness = <255>;
+	};
+
+	ft5406: touchscreen@38 {
+		compatible = "focaltech,ft5336";
+		reg = <0x38>;
+		/*
+		 * Touch controller reset on P17[3] (active low), matching the
+		 * reference CTP_RESET_PORT=GPIO_PRT17 / CTP_RESET_PIN=3. Must be
+		 * pulsed on a cold power-up or the FT5406 stays held in reset and
+		 * never answers I2C (a warm reset retained the released state,
+		 * which is why touch worked after a debugger reset but not a POR).
+		 */
+		reset-gpios = <&gpio_prt17 3 GPIO_ACTIVE_LOW>;
+		/* Panel is mounted rotated: x = 800 - raw, y = 480 - raw. */
+		inverted-x;
+		inverted-y;
+		screen-width = <800>;
+		screen-height = <480>;
+	};
+};
+
+&peri0_group1_16bit_2 {
+	status = "okay";
+	clock-div = <1000>;
+};
+
+&p17_0_scb5_i2c_scl {
+	drive-open-drain;
+	input-enable;
+};
+
+&p17_1_scb5_i2c_sda {
+	drive-open-drain;
+	input-enable;
+};
+
+&gpio_prt17 {
+	status = "okay";
+};

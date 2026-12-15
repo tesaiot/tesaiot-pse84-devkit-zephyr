@@ -1,0 +1,51 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# BENTO IPC status channel — sub-options.
+# The BENTO_IPC bool itself is defined in the top-level firmware Kconfig.
+
+if BENTO_IPC
+
+choice BENTO_IPC_TRANSPORT
+	prompt "BENTO IPC transport"
+	default BENTO_IPC_TRANSPORT_SHMEM
+	help
+	  The wire protocol (bento_ipc_proto.c: framing, CRC, scan-chunk
+	  reassembly) is transport-agnostic; this selects what carries it.
+
+config BENTO_IPC_TRANSPORT_SHMEM
+	bool "Shared-memory rings (CM33 <-> CM55 silicon)"
+	help
+	  The production transport: SPSC rings in the shared SRAM windows,
+	  as laid out by BENTO_IPC_SHMEM_RESERVE. This is the default and
+	  the only choice on the real dual-core hardware.
+
+config BENTO_IPC_TRANSPORT_SIM
+	bool "In-process simulation (native_sim UI harness)"
+	depends on ARCH_POSIX
+	help
+	  Replaces the shared-memory rings with an in-process peer that
+	  answers WiFi commands with scripted scan results and link status,
+	  delivered through the REAL protocol structs and callback paths —
+	  the UI code is bit-for-bit the code that runs on silicon. Only
+	  meaningful for app_sim on native_sim.
+
+endchoice
+
+config BENTO_IPC_SHMEM_RESERVE
+	int "Reserved bytes at the start of each shared-memory window"
+	default 512
+	help
+	  The Infineon PDL/BSP links a .cy_sharedmem block at the very start
+	  of the CM33 shared window (0x240fe000): cy_ipc_sema (12 B, plain
+	  m33 build) or srf_default_pool_memory + cybsp_ipc_sema +
+	  cy_ipc_sema (156 B, m33/ns TF-M build, verified in zephyr.map).
+	  The BENTO ring is placed past this reserve in BOTH windows so the
+	  layout stays symmetric between cores. Must be identical on the
+	  CM33 and CM55 builds.
+
+module = BENTO_IPC
+module-str = bento_ipc
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # BENTO_IPC

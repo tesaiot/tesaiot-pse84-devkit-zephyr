@@ -1,0 +1,19 @@
+# Copyright (c) 2026 TESA (Thai Embedded Systems Association)
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  QWA309 base-board tactile switches SW9 / SW10, read directly as GPIO inputs
+  (no input subsystem) from the CM55 for the "Pots & Switches" page. Active-low
+  with internal pull-up. Read with gpio_pin_get_dt via GPIO_DT_SPEC_GET.
+
+compatible: "tesa,qwa309-switches"
+
+properties:
+  sw9-gpios:
+    type: phandle-array
+    required: true
+    description: SW9 (P17.5) tactile switch, active-low, internal pull-up.
+  sw10-gpios:
+    type: phandle-array
+    required: true
+    description: SW10 (P17.7) tactile switch, active-low, internal pull-up.

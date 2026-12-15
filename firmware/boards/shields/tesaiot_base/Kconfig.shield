@@ -1,0 +1,8 @@
+# TESAIoT Dev Kit base board (QWA309 carrier) — shield selection symbol.
+# Consumed ONLY by the shields machinery. Firmware C code and feature Kconfig
+# never key off this symbol; they key off the DT marker node (tesa,qwa309) so
+# that hardware presence has a single source of truth (devicetree).
+# SPDX-License-Identifier: Apache-2.0
+
+config SHIELD_TESAIOT_BASE
+	def_bool $(shields_list_contains,tesaiot_base)

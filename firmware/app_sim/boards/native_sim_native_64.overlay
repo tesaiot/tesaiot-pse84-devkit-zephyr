@@ -1,0 +1,144 @@
+/*
+ * native_sim harness — match the Waveshare 4.3" panel geometry (800x480)
+ * so every page renders at the exact layout the silicon shows. The board's
+ * devicetree already points chosen zephyr,display at sdl_dc and provides the
+ * SDL touch input; only the size differs from the board default.
+ *
+ * Beyond the panel this overlay declares the harness's *input* stand-ins for
+ * the TESAIoT Dev Kit's QWA309 base board: four emulated ADC channels for the
+ * VR1-4 potentiometers and two emulated GPIOs for the SW9/SW10 tactile
+ * switches. They are deliberately NOT the shield's own nodes (tesa,qwa309*):
+ * that carrier marker also compiles in pages that dereference the Infineon
+ * AutAnalog PDL and the DFR0522 I2C driver, neither of which exists for the
+ * POSIX arch. What is reproduced is the electrical contract — 0..4095 counts
+ * against a 3.3 V rail, "1 == pressed" through gpio_pin_get_dt() — so the
+ * harness reads them with the same driver calls page_pots.c / page_potsw.c use
+ * on silicon.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&sdl_dc {
+	width = <800>;
+	height = <480>;
+};
+
+/*
+ * VR1-4. On the base board these are AutAnalog SAR GPIO channels 4-7 (P15.4-7)
+ * sampled at 12 bits against the 3.3 V analog rail; adc_emul is given the same
+ * resolution and reference so a raw count means the same thing on both sides.
+ */
+&adc0 {
+	nchannels = <4>;
+	ref-internal-mv = <3300>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@3 {
+		reg = <3>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&gpio0 {
+	/*
+	 * Keyboard keys "1" / "2" (USB HID scancodes 30 / 31) drive pins 4 / 5,
+	 * i.e. SW9 / SW10 — press a key in the SDL window and the switch reads
+	 * pressed, exactly as the tactile button does on the board.
+	 *
+	 * Active HIGH, unlike the board's active-low pull-up wiring: gpio_emul_sdl
+	 * can only ever raise a level on key-down, so active-high is what keeps the
+	 * *logical* value page code sees (gpio_pin_get_dt() > 0 == pressed) equal
+	 * to silicon. The inversion is a wiring detail of the real switch, not part
+	 * of the API contract being exercised here.
+	 */
+	sim_switch_keys: sim-switch-keys {
+		compatible = "zephyr,gpio-emul-sdl";
+		scancodes = <0 0 0 0 30 31>;
+	};
+};
+
+/ {
+	/*
+	 * Harness-owned handles. zephyr,user keeps app-private devicetree
+	 * references out of any binding the product shares with silicon, and it is
+	 * where page_potsw.c picks up the four pot channels on its non-PDL path
+	 * (io-channels only resolve to device references under a binding that
+	 * declares them, which is why the pots do not get a node of their own).
+	 */
+	zephyr,user {
+		io-channels = <&adc0 0>, <&adc0 1>, <&adc0 2>, <&adc0 3>;
+		sim-switch-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>,
+				   <&gpio0 5 GPIO_ACTIVE_HIGH>;
+	};
+
+	/*
+	 * Carrier marker. This is the single fact the whole two-board design
+	 * keys off, so declaring it here is what makes the harness show the
+	 * TESAIoT Dev Kit's menu rather than the bare kit's — the point of the
+	 * simulator being that what you see is what the panel shows.
+	 */
+	tesaiot_qwa309: tesaiot-qwa309 {
+		compatible = "tesa,qwa309";
+		status = "okay";
+	};
+
+	/*
+	 * SW9/SW10 with the property names page_potsw.c reads. Keyboard "1"/"2"
+	 * drive them through gpio_emul_sdl (see &gpio0 above).
+	 */
+	qwa309_switches: qwa309-switches {
+		compatible = "tesa,qwa309-switches";
+		sw9-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+		sw10-gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+/*
+ * The base board's two I2C devices. Both drivers are plain Zephyr I2C clients
+ * with no vendor dependency, so they build and bind here exactly as on the
+ * board; i2c_emul answers for the parts themselves.
+ */
+&i2c0 {
+	status = "okay";
+
+	dfr0522: dfr0522@10 {
+		compatible = "dfrobot,dfr0522";
+		reg = <0x10>;
+	};
+
+	capsense: capsense@8 {
+		compatible = "tesa,psoc4000t-ezi2c";
+		reg = <0x08>;
+	};
+};

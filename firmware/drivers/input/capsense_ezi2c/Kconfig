@@ -1,0 +1,28 @@
+# Infineon PSoC 4000T external CapSense over EZI2C -> polled snapshot API
+#
+# SPDX-License-Identifier: Apache-2.0
+
+config BENTO_CAPSENSE
+	bool "Infineon PSoC 4000T external CapSense (EZI2C 0x08)"
+	depends on I2C
+	default y if DT_HAS_TESA_PSOC4000T_EZI2C_ENABLED
+	help
+	  Poll the external PSoC 4000T CapSense controller (2 buttons + 1 slider)
+	  over EZI2C on the shared display I2C bus (SCB5) and cache its decoded
+	  state for capsense_read(). A 1:1 port of the CapSense portion of the
+	  reference cm55_sensor_poll driver: direct 3-byte read (no register
+	  addressing), idle-button baseline captured on init, ~50 ms poll cadence,
+	  ~500 ms backoff after a failed transaction. Requires the
+	  "tesa,psoc4000t-ezi2c" DT node (reg = <0x08>).
+
+	  Deliberately does NOT use the Zephyr input subsystem: on this CM55
+	  enabling CONFIG_INPUT re-activates the input thread, which faults ~2 s
+	  after boot (the same reason app_cm55/touch.conf polls the FT5406 touch
+	  cooperatively). Use capsense_read() to sample state and
+	  capsense_set_paused() to yield the bus during OPTIGA windows.
+
+if BENTO_CAPSENSE
+module = BENTO_CAPSENSE
+module-str = capsense ezi2c
+source "subsys/logging/Kconfig.template.log_config"
+endif # BENTO_CAPSENSE

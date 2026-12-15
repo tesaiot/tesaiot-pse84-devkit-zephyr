@@ -1,0 +1,26 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags:
+    - bento
+    - tesaiot
+    - shield
+  # This module is out-of-tree, so twister must be told where it is. Run with:
+  #   west twister -T firmware/tests/tesaiot_shield \
+  #     -x=ZEPHYR_EXTRA_MODULES=<abs path to firmware>
+  # (the firmware/tests/docker harness wires this up for CI).
+tests:
+  # Tripwire: with the TESAIoT base-board shield selected, the QWA309 carrier
+  # marker must be present in the resolved devicetree of every core image, and
+  # the secure image must auto-select its extra PPC grants. A rename of the
+  # board qualifier, a typo'd compatible, or a broken shield overlay turns these
+  # BUILD_ASSERTs into a build failure instead of a silently-degraded product.
+  bento.tesaiot.shield.markers:
+    build_only: true
+    extra_args:
+      - SHIELD=tesaiot_base
+    platform_allow:
+      - kit_pse84_ai/pse846gps2dbzc4a/m33
+      - kit_pse84_ai/pse846gps2dbzc4a/m33/ns
+      - kit_pse84_ai/pse846gps2dbzc4a/m55

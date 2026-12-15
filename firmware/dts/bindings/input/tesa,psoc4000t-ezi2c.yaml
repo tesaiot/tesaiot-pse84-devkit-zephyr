@@ -1,0 +1,29 @@
+# Copyright (c) 2026 TESA (Thai Embedded Systems Association)
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon PSoC 4000T external CapSense controller, accessed over EZI2C.
+
+  On the TESAIoT / QWA309 base board a PSoC 4000T (programmed as an I2C slave at
+  address 0x08 on the shared display bus, SCB5) exposes 2 CapSense buttons and 1
+  CapSense slider. It is READ-ONLY over EZI2C: a direct 3-byte read with NO
+  register / subaddress returns { btn0_raw, btn1_raw, slider_raw }. The driver
+  captures the idle button codes as a baseline on init, decodes button
+  press/release relative to that baseline, and emits events through the Zephyr
+  input subsystem (input_report_key for the 2 buttons, input_report_abs for the
+  slider position 0..100).
+
+  The "tesa" vendor prefix marks this as our own glue / transport binding for the
+  EZI2C wire protocol (the 4000T application firmware is proprietary); the wire
+  contract is defined by the reference firmware, not an upstream Infineon binding.
+
+compatible: "tesa,psoc4000t-ezi2c"
+
+include: i2c-device.yaml
+
+properties:
+  reg:
+    required: true
+    description: |
+      EZI2C slave address of the PSoC 4000T. The reference firmware programs the
+      controller at 0x08.

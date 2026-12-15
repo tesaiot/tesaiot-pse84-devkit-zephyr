@@ -1,0 +1,25 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+menu "BENTO CM33-NS radio application"
+
+config BENTO_QWA309_POTS
+	bool "QWA309 base-board potentiometer SAR ADC bring-up"
+	default y if $(dt_nodelabel_enabled,tesaiot_qwa309)
+	# Cy_AutAnalog_Init() -> Analog_LoadTrimmValues() references the RRAM trim
+	# reader (Cy_Trimm_ReadRRAMdata in cy_systrimm.c); USE_INFINEON_FLASH_RRAM is
+	# the narrow HAL glob that compiles cy_systrimm.c + cy_rram.c. Selected only
+	# when the tesa,qwa309 carrier marker is present, so the bare KIT_PSE84_AI
+	# radio image is byte-identical.
+	select USE_INFINEON_FLASH_RRAM
+	help
+	  Configure and free-run the AutAnalog SAR ADC that scans the four
+	  potentiometers VR1-4 (P15.4-7) on the TESAIoT (QWA309) base board, on the
+	  non-secure CM33 exactly like the Infineon reference. PASS is a non-secure
+	  peripheral, so its bring-up must run in the non-secure world; the CM55 UI
+	  then only reads the free-running result registers. Selected automatically
+	  when the carrier marker is present (i.e. -DSHIELD=tesaiot_base).
+
+endmenu
+
+source "Kconfig.zephyr"

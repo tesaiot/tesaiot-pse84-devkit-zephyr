@@ -1,0 +1,149 @@
+/*
+ * TESAIoT base board (QWA309) — CM33 non-secure devices.
+ *
+ * The non-secure CM33 owns the base board's low-level control peripherals. This
+ * overlay is applied on top of the app_cm33_nsr radio overlay (which brings up
+ * SDHC0/WiFi); the two merge.
+ *
+ * Devices declared here (added incrementally, each verified on silicon):
+ *   - Switches SW9/SW10 (gpio-keys, polled, active-low, internal pull-up) — the
+ *     QWA309 tactile buttons on P17.5 / P17.7. Mirrors mod_qwa309_buttons.c
+ *     (BTN_DEBOUNCE_MS 50, CY_GPIO_DM_PULLUP, pressed == level 0).
+ *   - Expansion header CAN / UART / PWM / GPIO (see below).
+ *
+ * The AutAnalog SAR pots are deliberately NOT declared here: the in-tree SAR
+ * driver's LoadConfig path hangs the CM55, so they are brought up from
+ * app_cm33_nsr/src/qwa309_sar.c against the PDL directly.
+ *
+ * Peripheral clocking: a peripheral must be fed by a divider in its own PERI
+ * instance/group, which its clk-dst encodes — 0x1xx == PERI0 group 1 (scb9
+ * 0x108, can1 0x10c, tcpwm0_5 0x112), matching how sdhc0 (0x10200) is paired
+ * with peri1_group2_8bit_0. Each divider below is otherwise unused.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	qwa309_keys: qwa309_keys {
+		compatible = "gpio-keys";
+		polling-mode;
+		debounce-interval-ms = <50>;
+
+		sw9: sw9 {
+			label = "SW9";
+			/* P17.5, active-low, internal pull-up (matches original) */
+			gpios = <&gpio_prt17 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_0>;
+		};
+
+		sw10: sw10 {
+			label = "SW10";
+			/* P17.7, active-low, internal pull-up */
+			gpios = <&gpio_prt17 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_1>;
+		};
+	};
+
+	aliases {
+		sw1 = &sw9;
+		sw2 = &sw10;
+	};
+};
+
+&gpio_prt17 {
+	status = "okay";
+};
+
+/* ── Expansion header UART — SCB9, RX P15.0 / TX P15.1, 115200 8N1 ────────
+ * Mirrors the original's header UART. A fractional (16.5-bit) divider is used
+ * so the baud rate can be hit accurately.
+ */
+&peri0_group1_16_5bit_1 {
+	status = "okay";
+	clock-div = <1>;
+};
+
+header_uart: &scb9 {
+	compatible = "infineon,uart";
+	status = "okay";
+	current-speed = <115200>;
+	clocks = <&peri0_group1_16_5bit_1>;
+	pinctrl-0 = <&p15_1_scb9_uart_tx &p15_0_scb9_uart_rx>;
+	pinctrl-names = "default";
+};
+
+&p15_1_scb9_uart_tx {
+	drive-push-pull;
+};
+
+&p15_0_scb9_uart_rx {
+	input-enable;
+};
+
+/* ── CAN — canfd0 channel 1, RX P16.2 / TX P16.3, 500 kbit/s ──────────────
+ * The original drives this as Classic CAN 2.0A at 500 kbit/s only.
+ *
+ * WARNING: P16.2/P16.3 are shared with the parallel-camera DVP D2/D3 lines.
+ * CAN and the parallel camera are mutually exclusive on this carrier — do not
+ * enable a DVP pinctrl group alongside this one.
+ */
+&peri0_group1_8bit_0 {
+	status = "okay";
+	clock-div = <1>;
+};
+
+&canfd0 {
+	status = "okay";
+};
+
+&can1 {
+	status = "okay";
+	bitrate = <500000>;
+	clocks = <&peri0_group1_8bit_0>;
+	pinctrl-0 = <&p16_2_can1_rx &p16_3_can1_tx>;
+	pinctrl-names = "default";
+};
+
+&p16_3_can1_tx {
+	drive-push-pull;
+};
+
+&p16_2_can1_rx {
+	input-enable;
+};
+
+/* ── Expansion header PWM — TCPWM0 counter 5, output P13.3 ────────────────
+ * P13.4 carries the complementary output and is left unclaimed so the header
+ * pin stays available as GPIO.
+ */
+&peri0_group1_8bit_1 {
+	status = "okay";
+	clock-div = <1>;
+};
+
+&tcpwm0_5 {
+	status = "okay";
+};
+
+/* The TCPWM PWM driver reads its peripheral-clock divider from the PWM child
+ * node itself (DT_INST_PHANDLE(n, clocks) -> peri_group / div_type / channel),
+ * not from the parent timer node, so `clocks` belongs here.
+ */
+&pwm0_5 {
+	status = "okay";
+	clocks = <&peri0_group1_8bit_1>;
+	pinctrl-0 = <&p13_3_pwm0_5>;
+	pinctrl-names = "default";
+};
+
+&p13_3_pwm0_5 {
+	drive-push-pull;
+};
+
+/* ── Expansion header GPIO — port 13 (P13.0/3/4/5/6/7) ──────────────────── */
+&gpio_prt13 {
+	status = "okay";
+};

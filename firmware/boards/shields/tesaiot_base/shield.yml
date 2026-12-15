@@ -1,0 +1,32 @@
+# TESAIoT Dev Kit base board (QWA309 carrier) — shield metadata.
+#
+# supported_features entries must be binding types from
+# zephyr/dts/bindings/binding-types.txt. Names outside that registry are not
+# rejected by the schema, they just fail to match anything in the board
+# catalogue and hardware-support tooling — so the spellings below are the
+# binding-type ones, not the marketing ones.
+#
+# The list describes the carrier's hardware, which is not the same as what the
+# per-core overlays instantiate today: `crypto` (OPTIGA Trust M, 0x30 on SCB5),
+# `audio` (TLV320DAC3100) and `adc` (potentiometers VR1-4 on the AutAnalog SAR)
+# are populated on the board but have no devicetree node yet.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+shields:
+  - name: tesaiot_base
+    full_name: TESAIoT Dev Kit base board (QWA309 carrier)
+    vendor: tesa
+    supported_features:
+      # zephyr-keep-sorted-start
+      - adc          # potentiometers VR1-4 on the AutAnalog SAR
+      - audio        # TLV320DAC3100 codec + speaker
+      - can          # canfd0/can1 on the expansion header, P16.2/P16.3
+      - crypto       # OPTIGA Trust M secure element
+      - gpio         # expansion header port 13, tactile switches on port 17
+      - i2c          # CapSense and RGB matrix share the CM55 display bus (SCB5)
+      - input        # gpio-keys SW9/SW10, CapSense PSoC 4000T buttons + slider
+      - led          # DFR0522 16x8 RGB dot matrix
+      - pwm          # TCPWM0 counter 5 on the expansion header, P13.3
+      - serial       # expansion header UART on SCB9, P15.0/P15.1
+      # zephyr-keep-sorted-stop

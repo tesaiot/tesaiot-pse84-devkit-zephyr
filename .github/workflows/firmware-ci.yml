@@ -1,0 +1,302 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# Firmware CI — builds the shipping silicon images and runs the twister suites.
+#
+# Scope, against ui-sim.yml: that workflow builds app_sim on native_sim with the
+# host toolchain. This one builds the real product — the three Cortex-M images
+# (app_cm33_s, app_cm33_nsr, app_cm55) for both the bare KIT_PSE84_AI and the
+# TESAIoT Dev Kit (-DSHIELD=tesaiot_base) — so it needs the Zephyr SDK
+# arm-zephyr-eabi cross toolchain, which native_sim never pulls in.
+#
+# Build flags are never restated here: the job runs firmware/scripts/build_tesaiot.sh,
+# the same script used on the bench, so CI and the bench cannot drift apart.
+# The SDK version is read from the pinned Zephyr tree's SDK_VERSION file rather
+# than pinned a second time in this file.
+
+name: firmware-ci
+
+on:
+  push:
+    branches: [main, 'feat/**']
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware-ci.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: firmware-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Three images x {bare kit, dev kit} = six builds.
+  silicon:
+    name: silicon (${{ matrix.variant }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: kit
+            build_arg: '--kit'
+          - variant: tesa
+            build_arg: ''
+    env:
+      TAG: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build gperf device-tree-compiler \
+            wget xz-utils file
+          python3 -m venv "$HOME/zvenv"
+          echo "$HOME/zvenv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$HOME/zvenv" >> "$GITHUB_ENV"
+          "$HOME/zvenv/bin/pip" install -q -U pip wheel west
+          echo "WEST_TOP=$HOME/west-silicon" >> "$GITHUB_ENV"
+
+      - name: Cache west workspace
+        id: cache-west
+        uses: actions/cache@v4
+        with:
+          path: ~/west-silicon
+          key: west-silicon-${{ hashFiles('firmware/west.yml') }}
+
+      # The same script the README tells a new user to run.
+      - name: Set up the west workspace
+        run: bash firmware/scripts/setup_workspace.sh
+
+      - name: Cache Zephyr SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ~/zephyr-sdk
+          key: zephyr-sdk-${{ hashFiles('firmware/west.yml') }}
+
+      - name: Install Zephyr SDK (arm-zephyr-eabi)
+        run: |
+          SDK_VERSION="$(cat "$WEST_TOP/zephyr/SDK_VERSION")"
+          if [ ! -f "$HOME/zephyr-sdk/setup.sh" ]; then
+            BUNDLE="zephyr-sdk-${SDK_VERSION}_linux-x86_64_minimal.tar.xz"
+            wget --progress=dot:giga -O "$RUNNER_TEMP/$BUNDLE" \
+              "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/${BUNDLE}"
+            mkdir -p "$HOME/zephyr-sdk"
+            tar xf "$RUNNER_TEMP/$BUNDLE" -C "$HOME/zephyr-sdk" --strip-components=1
+            rm -f "$RUNNER_TEMP/$BUNDLE"
+          fi
+          cd "$HOME/zephyr-sdk"
+          # setup.sh skips a toolchain that is already unpacked, so this is a
+          # no-op on a cache hit; the host tools have no such guard of their own.
+          ./setup.sh -t arm-zephyr-eabi
+          [ -d hosttools/sysroots ] || ./setup.sh -h
+          ./setup.sh -c
+          echo "ZEPHYR_SDK_INSTALL_DIR=$HOME/zephyr-sdk" >> "$GITHUB_ENV"
+          echo "ZEPHYR_BASE=$WEST_TOP/zephyr" >> "$GITHUB_ENV"
+
+      - name: Build the three images
+        run: |
+          # The workspace cache is keyed on the manifest, so it can carry an
+          # older commit's builds/ back into this job; drop them so nothing
+          # downstream can mistake a stale image for one this run produced.
+          rm -rf "$WEST_TOP/builds"
+          bash "$GITHUB_WORKSPACE/firmware/scripts/build_tesaiot.sh" ${{ matrix.build_arg }}
+
+      # Same set the bench records in builds/_verify/hashes_base.txt: the
+      # resolved devicetree and Kconfig alongside the binary, so a moved hash can
+      # be attributed to a DT change, a Kconfig change or a code change.
+      - name: Record image hashes
+        run: |
+          cd "$WEST_TOP"
+          {
+            sha256sum "builds/${TAG}-s/zephyr/zephyr.dts" \
+                      "builds/${TAG}-s/zephyr/.config" \
+                      "builds/${TAG}-s/zephyr/zephyr.bin" \
+                      "builds/${TAG}-s/zephyr/zephyr.signed.hex"
+            sha256sum "builds/${TAG}-nsr/zephyr/zephyr.dts" \
+                      "builds/${TAG}-nsr/zephyr/.config" \
+                      "builds/${TAG}-nsr/zephyr/zephyr.bin"
+            sha256sum "builds/${TAG}-m55/app_cm55/zephyr/zephyr.dts" \
+                      "builds/${TAG}-m55/app_cm55/zephyr/.config" \
+                      "builds/${TAG}-m55/app_cm55/zephyr/zephyr.bin"
+          } > "$RUNNER_TEMP/${TAG}-image-hashes.txt"
+          cat "$RUNNER_TEMP/${TAG}-image-hashes.txt"
+          {
+            echo "### ${TAG} image hashes"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/${TAG}-image-hashes.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The product rule is that shield work must never disturb the bare-kit
+      # release. Enforcing it against a hash committed in the repo would fail on
+      # every legitimate UI change, and would in any case never match: CI builds
+      # on a different host, with different absolute paths, than the bench that
+      # produced the reference hashes. So the rule is enforced as an invariant
+      # rather than as a constant — the bare-kit output must be independent of
+      # the shield. The hashes above are recorded as an artifact so a human can
+      # still diff CI run against CI run when a UI change is expected to move them.
+      - name: Shield isolation — no shield content in the bare-kit build
+        if: matrix.variant == 'kit'
+        run: |
+          cd "$WEST_TOP"
+          rc=0
+          for d in builds/kit-s/zephyr builds/kit-nsr/zephyr builds/kit-m55/app_cm55/zephyr; do
+            if grep -qi tesaiot "$d/zephyr.dts"; then
+              echo "::error::shield nodes reached the bare-kit devicetree: $d/zephyr.dts"
+              rc=1
+            fi
+            # Only assignments, so a symbol left at n ("# CONFIG_x is not set")
+            # never trips this.
+            if grep -q '^CONFIG_[A-Z0-9_]*TESAIOT[A-Z0-9_]*=' "$d/.config"; then
+              echo "::error::shield Kconfig reached the bare-kit build: $d/.config"
+              rc=1
+            fi
+          done
+          exit $rc
+
+      # Stronger form of the same invariant: delete the shield outright and
+      # rebuild the bare-kit CM55 image into the same build directory, so source
+      # paths, build paths and toolchain are identical and the only variable is
+      # whether the shield exists. Any difference is a real dependency leak.
+      - name: Shield isolation — bare-kit CM55 is byte-identical without the shield
+        if: matrix.variant == 'kit'
+        run: |
+          cd "$WEST_TOP"
+          cp "builds/kit-m55/app_cm55/zephyr/zephyr.bin" "$RUNNER_TEMP/kit-m55-with-shield.bin"
+          mv "$GITHUB_WORKSPACE/firmware/boards/shields/tesaiot_base" "$RUNNER_TEMP/tesaiot_base"
+          bash "$GITHUB_WORKSPACE/firmware/scripts/build_tesaiot.sh" --kit --cm55
+          mv "$RUNNER_TEMP/tesaiot_base" "$GITHUB_WORKSPACE/firmware/boards/shields/tesaiot_base"
+          if ! cmp "$RUNNER_TEMP/kit-m55-with-shield.bin" "builds/kit-m55/app_cm55/zephyr/zephyr.bin"; then
+            echo "::error::bare-kit app_cm55 zephyr.bin depends on the tesaiot_base shield"
+            exit 1
+          fi
+          echo "bare-kit app_cm55 zephyr.bin is independent of the shield"
+
+      - name: Stage artifacts
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/artifacts"
+          cd "$WEST_TOP" || exit 0
+          cp "$RUNNER_TEMP/${TAG}-image-hashes.txt" "$RUNNER_TEMP/artifacts/" || true
+          cp "builds/${TAG}-s/zephyr/zephyr.signed.hex" "$RUNNER_TEMP/artifacts/${TAG}-cm33-s.signed.hex" || true
+          cp "builds/${TAG}-nsr/zephyr/zephyr.bin" "$RUNNER_TEMP/artifacts/${TAG}-cm33-nsr.bin" || true
+          cp "builds/${TAG}-m55/app_cm55/zephyr/zephyr.bin" "$RUNNER_TEMP/artifacts/${TAG}-cm55.bin" || true
+
+      - name: Upload images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: silicon-${{ matrix.variant }}
+          path: ${{ runner.temp }}/artifacts
+          if-no-files-found: warn
+
+  # The suites under firmware/tests: host unit tests on the unit_testing
+  # platform, plus the build-only target suites (bento.ipc.proto.target and the
+  # TESAIoT shield marker tripwire).
+  twister:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build gperf device-tree-compiler \
+            wget xz-utils file gcc-multilib g++-multilib
+          python3 -m venv "$HOME/zvenv"
+          echo "$HOME/zvenv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$HOME/zvenv" >> "$GITHUB_ENV"
+          "$HOME/zvenv/bin/pip" install -q -U pip wheel west
+          echo "WEST_TOP=$HOME/west-silicon" >> "$GITHUB_ENV"
+
+      - name: Cache west workspace
+        id: cache-west
+        uses: actions/cache@v4
+        with:
+          path: ~/west-silicon
+          key: west-silicon-${{ hashFiles('firmware/west.yml') }}
+
+      # The same script the README tells a new user to run.
+      - name: Set up the west workspace
+        run: bash firmware/scripts/setup_workspace.sh
+
+      - name: Cache Zephyr SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ~/zephyr-sdk
+          key: zephyr-sdk-${{ hashFiles('firmware/west.yml') }}
+
+      - name: Install Zephyr SDK (arm-zephyr-eabi)
+        run: |
+          SDK_VERSION="$(cat "$WEST_TOP/zephyr/SDK_VERSION")"
+          if [ ! -f "$HOME/zephyr-sdk/setup.sh" ]; then
+            BUNDLE="zephyr-sdk-${SDK_VERSION}_linux-x86_64_minimal.tar.xz"
+            wget --progress=dot:giga -O "$RUNNER_TEMP/$BUNDLE" \
+              "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/${BUNDLE}"
+            mkdir -p "$HOME/zephyr-sdk"
+            tar xf "$RUNNER_TEMP/$BUNDLE" -C "$HOME/zephyr-sdk" --strip-components=1
+            rm -f "$RUNNER_TEMP/$BUNDLE"
+          fi
+          cd "$HOME/zephyr-sdk"
+          # setup.sh skips a toolchain that is already unpacked, so this is a
+          # no-op on a cache hit; the host tools have no such guard of their own.
+          ./setup.sh -t arm-zephyr-eabi
+          [ -d hosttools/sysroots ] || ./setup.sh -h
+          ./setup.sh -c
+          echo "ZEPHYR_SDK_INSTALL_DIR=$HOME/zephyr-sdk" >> "$GITHUB_ENV"
+          echo "ZEPHYR_BASE=$WEST_TOP/zephyr" >> "$GITHUB_ENV"
+
+      # unit_testing compiles with the host toolchain (and -m32 on Linux, hence
+      # gcc-multilib above) — the same platform firmware/tests/docker uses to
+      # work around macOS, which is why these suites need no cross compiler.
+      - name: Twister — host unit tests
+        env:
+          ZEPHYR_TOOLCHAIN_VARIANT: host
+        run: |
+          cd "$WEST_TOP"
+          python3 zephyr/scripts/twister \
+            -p unit_testing \
+            -T "$GITHUB_WORKSPACE/firmware/tests" \
+            -O "$RUNNER_TEMP/twister-unit" \
+            --inline-logs
+
+      # ZEPHYR_EXTRA_MODULES is what makes the out-of-tree firmware module (and
+      # with it the tesaiot_base shield) visible to the test builds.
+      - name: Twister — target build tests
+        run: |
+          cd "$WEST_TOP"
+          python3 zephyr/scripts/twister \
+            -p kit_pse84_ai/pse846gps2dbzc4a/m33 \
+            -p kit_pse84_ai/pse846gps2dbzc4a/m33/ns \
+            -p kit_pse84_ai/pse846gps2dbzc4a/m55 \
+            -T "$GITHUB_WORKSPACE/firmware/tests" \
+            -x=ZEPHYR_EXTRA_MODULES="$GITHUB_WORKSPACE/firmware" \
+            -O "$RUNNER_TEMP/twister-target" \
+            --inline-logs
+
+      - name: Upload twister reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twister-reports
+          path: |
+            ${{ runner.temp }}/twister-unit/twister.xml
+            ${{ runner.temp }}/twister-unit/twister.json
+            ${{ runner.temp }}/twister-target/twister.xml
+            ${{ runner.temp }}/twister-target/twister.json
+          if-no-files-found: warn

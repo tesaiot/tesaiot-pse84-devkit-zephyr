@@ -1,0 +1,65 @@
+diff --git a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_ppc.h b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_ppc.h
+index fbb29d0..40d98ad 100644
+--- a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_ppc.h
++++ b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_ppc.h
+@@ -495,11 +495,11 @@
+ #define CYCFG_PPC_SECURED_U550_MXU55_PPU_PPU 0U
+ #define CYCFG_PPC_SECURED_U550_PD_PD 0U
+ #define CYCFG_PPC_SECURED_SOCMEM_MAIN 0U
+-#define CYCFG_PPC_SECURED_SOCMEM_BOOT 1U
++#define CYCFG_PPC_SECURED_SOCMEM_BOOT 0U
+ #define CYCFG_PPC_SECURED_SOCMEM_SOCMEM_PWR 0U
+-#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_MAIN 1U
+-#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_PC 1U
+-#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_ROT 1U
++#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_MAIN 0U
++#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_PC 0U
++#define CYCFG_PPC_SECURED_SOCMEM_SRAM_MPC0_PPC_MPC_ROT 0U
+ #define CYCFG_PPC_SECURED_SOCMEM_MAIN_PORT 0U
+ #define CYCFG_PPC_SECURED_SOCMEM_PPU_SOCMEM_PPU 0U
+ #define CYCFG_PPC_SECURED_SOCMEM_SOCMEM_PD_PD 0U
+diff --git a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.c b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.c
+index fdaf345..7170d04 100644
+--- a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.c
++++ b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.c
+@@ -819,10 +819,10 @@ const cy_en_prot_region_t M33S_ppc_1_regions[] =
+     PROT_PERI1_SMIF1_CORE_SMIF_GPIO_GPIO,
+     PROT_PERI1_SMIF0_CORE_SMIF_GPIO_TEST,
+     PROT_PERI1_SMIF1_CORE_SMIF_GPIO_TEST,
+-    PROT_PERI1_SOCMEM_BOOT,
+-    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_MAIN,
+-    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_PC,
+-    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_ROT, 
++    /* BENTO display: SOCMEM_BOOT + SRAM_MPC0 (MAIN/PC/ROT) moved to the
++     * NON-SECURE domain (M33_M55_ppc_1_regions) so the CM55/NS display
++     * controller can reach SOCMEM for framebuffer scan-out. Mirrors
++     * app_cm33_s/src/ppc_ns_regions.c. */
+ };
+ const cy_en_prot_region_t M33_M55_ppc_1_regions[] =
+ {
+@@ -910,6 +910,10 @@ const cy_en_prot_region_t M33_M55_ppc_1_regions[] =
+     PROT_PERI1_SOCMEM_MAIN_PORT,
+     PROT_PERI1_SOCMEM_PPU_SOCMEM_PPU,
+     PROT_PERI1_SOCMEM_SOCMEM_PD_PD,
++    PROT_PERI1_SOCMEM_BOOT,
++    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_MAIN,
++    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_PC,
++    PROT_PERI1_SOCMEM_SRAM_MPC0_PPC_MPC_ROT,
+     PROT_PERI1_GFXSS_GPU_GFXSS,
+     PROT_PERI1_GFXSS_DC_GFXSS,
+     PROT_PERI1_GFXSS_MIPIDSI_GFXSS,
+diff --git a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.h b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.h
+index 52f07e5..171f2ee 100644
+--- a/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.h
++++ b/zephyr-ifx-cycfg/pse84/kit_pse84_ai/cycfg_system.h
+@@ -136,8 +136,8 @@ extern "C" {
+ #define TFM_SP_INITIAL_ATTESTATION_ppc_0_REGION_COUNT 2U
+ #define TFM_SP_CRYPTO_ppc_0_REGION_COUNT 6U
+ #define peri_1_ENABLED 1U
+-#define M33S_ppc_1_REGION_COUNT 69U
+-#define M33_M55_ppc_1_REGION_COUNT 93U
++#define M33S_ppc_1_REGION_COUNT 65U
++#define M33_M55_ppc_1_REGION_COUNT 97U
+ #define m33syscpuss_0_cm33_0_sau_0_ENABLED 1U
+ #define mxrramc_0_mpc_0_RESPONSE CY_MPC_BUS_ERR
+ #define mxrramc_0_mpc_0_REGION_COUNT 7U

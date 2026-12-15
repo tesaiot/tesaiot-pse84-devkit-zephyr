@@ -1,0 +1,8 @@
+# Out-of-tree vendor prefixes for the TESAIoT firmware module.
+# Zephyr merges this with its in-tree dts/bindings/vendor-prefixes.txt.
+# Only prefixes NOT already declared upstream belong here.
+#
+# "tesa" covers our own protocol/glue inventions (identity markers, EZI2C
+# transport bindings, aggregate feeder nodes). Real third-party silicon keeps
+# its real vendor prefix (dfrobot, infineon, ti, ...), declared upstream.
+tesa	Thai Embedded Systems Association (TESA)

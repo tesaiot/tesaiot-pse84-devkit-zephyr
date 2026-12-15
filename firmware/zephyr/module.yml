@@ -1,0 +1,16 @@
+# TESAIoT PSE84 BSP — Zephyr module manifest.
+#
+# This is the module's public contract. Everything a consumer needs — the
+# out-of-tree drivers (cmake/kconfig), the board/shield/binding roots and the
+# build snippets — is reachable from here, so a licensee only has to point
+# ZEPHYR_EXTRA_MODULES (or a west manifest project) at this tree.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
+    board_root: .
+    snippet_root: .

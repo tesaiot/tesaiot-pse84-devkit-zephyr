@@ -1,0 +1,91 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+# UI simulation harness CI — build app_sim on native_sim and run the scripted
+# WiFi page tour headless, uploading the tour screenshots as an artifact.
+#
+# Runs on plain Linux runners: the same environment as the local
+# pse84-sim Docker container, so a green local run is a green CI run.
+# The west workspace (pinned Zephyr + modules) is cached on the manifest hash.
+#
+# NOTE: first-run calibration expected (runner package set / west timing);
+# treat failures here as advisory until the workflow has one green run.
+
+name: ui-sim
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/ui-sim.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+  workflow_dispatch:
+
+jobs:
+  ui-tour:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host deps (native_sim toolchain + SDL + Xvfb)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build gperf device-tree-compiler \
+            libsdl2-dev pkg-config ccache xvfb x11-apps netpbm
+          pip3 install west pyelftools intelhex packaging pyyaml pykwalify \
+            jsonschema anytree
+
+      - name: Cache west workspace
+        id: cache-west
+        uses: actions/cache@v4
+        with:
+          path: ~/west-ws
+          key: west-${{ hashFiles('firmware/west.yml') }}
+
+      - name: Init west workspace (pinned Zephyr)
+        if: steps.cache-west.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/west-ws/manifest
+          cp firmware/west.yml ~/west-ws/manifest/west.yml
+          cd ~/west-ws
+          west init -l manifest
+          west update --narrow -o=--depth=1
+
+      - name: Build app_sim (native_sim)
+        run: |
+          cd ~/west-ws
+          west build -p always -d build-sim \
+            -b native_sim/native/64 "$GITHUB_WORKSPACE/firmware/app_sim" \
+            -- -DZEPHYR_EXTRA_MODULES="$GITHUB_WORKSPACE/firmware" \
+               -DZEPHYR_TOOLCHAIN_VARIANT=host
+
+      - name: Run WiFi page tour (Xvfb)
+        run: |
+          cd ~/west-ws
+          mkdir -p builds/sim-app   # tour snapshot paths are relative to CWD
+          Xvfb :99 -screen 0 900x560x24 &
+          sleep 1
+          export DISPLAY=:99 SDL_VIDEODRIVER=x11 SIM_SCENARIO=wifi
+          timeout 20 ./build-sim/zephyr/zephyr.exe || true
+          for f in builds/sim-app/tour_*.xwd; do
+            [ -f "$f" ] || continue
+            xwdtopnm "$f" | pnmtopng > "${f%.xwd}.png"
+          done
+          ls -la builds/sim-app/
+
+      - name: Assert tour completed
+        run: |
+          test -f ~/west-ws/builds/sim-app/tour_04_wifi_joined.png
+
+      - name: Upload tour screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-tour-screenshots
+          path: ~/west-ws/builds/sim-app/tour_*.png
+          if-no-files-found: warn

@@ -1,0 +1,81 @@
+/*
+ * TESAIoT base board (QWA309) — CM55 devices on the shared display I2C bus.
+ *
+ * The CM55 owns SCB5 (the 3.3 V display/touch I2C bus, P17.0/P17.1). The QWA309
+ * base board hangs two more targets off that same bus. We anchor them on &scb5
+ * DIRECTLY (not on the app overlay's `disp_i2c` label): the shield overlay is
+ * applied before the app's own board overlay, so the `disp_i2c` label does not
+ * exist yet — but the SoC's &scb5 node always does, and the app overlay's later
+ * additions (i2c compatible, pinctrl, status, panel + touch children) merge onto
+ * the same node. All children coexist on the one physical bus.
+ *
+ * Devices (added incrementally, each verified on silicon):
+ *   - CapSense PSoC 4000T @ 0x08 (2 buttons + slider), EZI2C. Ported driver
+ *     drivers/input/capsense_ezi2c — polled snapshot via capsense_read() (NOT the
+ *     input subsystem, which faults on this CM55). ~50 ms poll, 500 ms backoff.
+ *   - DFR0522 16x8 RGB matrix @ 0x10 (write-only). Ported driver
+ *     drivers/led/dfr0522. 51-byte frames, shadow-FB diff flush, GFX-task only.
+ *
+ * Not yet here: the TLV320DAC3100 audio codec (bus SCB0-vs-SCB5 must be resolved
+ * against the SoM schematic before wiring — see QWA309 hardware map).
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+
+&scb5 {
+	capsense: capsense@8 {
+		compatible = "tesa,psoc4000t-ezi2c";
+		reg = <0x08>;
+		status = "okay";
+	};
+
+	dfr0522: dfr0522@10 {
+		compatible = "dfrobot,dfr0522";
+		reg = <0x10>;
+		status = "okay";
+	};
+};
+
+/ {
+	aliases {
+		rgb-matrix0 = &dfr0522;
+	};
+
+	/*
+	 * QWA309 tactile switches SW9 (P17.5) / SW10 (P17.7) — read directly on the
+	 * CM55 via GPIO for the "Pots & Switches" page. Active-low with internal
+	 * pull-up, matching mod_qwa309_buttons.c. Read with gpio_pin_get_dt (no
+	 * input subsystem — that faults on this CM55). gpio_prt17 is already okay
+	 * on the CM55 (the touch controller uses P17.3 on the same port).
+	 * NOTE: these pins also carry the CM33-NS gpio-keys and, in the stock BSP,
+	 * RS485 /RE,DE + camera DVP reset/pwdn — all mutually exclusive; here they
+	 * are plain GPIO inputs.
+	 */
+	qwa309_switches: qwa309-switches {
+		compatible = "tesa,qwa309-switches";
+		sw9-gpios = <&gpio_prt17 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		sw10-gpios = <&gpio_prt17 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	/*
+	 * QWA309 potentiometers VR1-4 on the AutAnalog SAR GPIO channels 4-7
+	 * (P15.4-7). DEFERRED — the in-tree infineon,autanalog-sar-adc driver's
+	 * device init (Cy_AutAnalog_SAR_LoadConfig) touches the AutAnalog
+	 * hardware at boot, and that subsystem is not yet reachable from the CM55
+	 * (the secure image's ppc_qwa309.c has no AutAnalog/LPPASS PPC grant or
+	 * power/clock bring-up yet), so instantiating the ADC bus-faults the CM55
+	 * on silicon and the panel never comes up. Re-add the &autanalog / &adc0
+	 * channels + this qwa309_pots node once the secure-side AutAnalog grant is
+	 * in place; page_pots then auto-enables from the node. Until then the
+	 * Potentiometers menu is compiled out (its Kconfig/flag gate on the node).
+	 *
+	 *   qwa309_pots: qwa309-pots {
+	 *       compatible = "tesa,qwa309-pots";
+	 *       io-channels = <&adc0 4>, <&adc0 5>, <&adc0 6>, <&adc0 7>;
+	 *   };
+	 *   &autanalog { status = "okay"; };
+	 *   &adc0 { status = "okay"; ... channel@4..7 (input-positive 4..7) ... };
+	 */
+};

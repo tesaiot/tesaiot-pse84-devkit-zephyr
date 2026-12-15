@@ -1,0 +1,34 @@
+Zephyr BSP + UI for PSOC Edge (Developer Preview)
+Copyright (c) 2025-2026 Wiroon Sriborrirux
+BENTO & TESAIoT Foundation Platform, Thai Embedded Systems Association (TESA)
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Third-party material in this repository
+---------------------------------------
+Noto Sans Thai, Noto Sans Symbols 2, Noto Sans Math (converted to LVGL fonts)
+  firmware/modules/bento_ui_assets/fonts/lv_font_noto_thai_*.c
+  firmware/modules/bento_ui_assets/fonts/bento_symbols_20.c
+  Copyright 2022 The Noto Project Authors. SIL Open Font License 1.1.
+
+Font Awesome Free 5 (five icons, converted to an LVGL font)
+  firmware/modules/bento_ui_assets/fonts/font_hsm_icons_28.c
+  Copyright Fonticons, Inc. Font: SIL Open Font License 1.1. Icons: CC BY 4.0.
+
+Noto Emoji (18 images, scaled to 20x20)
+  firmware/modules/bento_ui_assets/emoji/emoji_u*.c
+  Copyright Google LLC. Apache License 2.0.
+
+Patches in firmware/patches apply to Zephyr, hal_infineon and TF-M and follow
+the license of the file they modify.
+
+Fetched at setup, not stored here
+---------------------------------
+Zephyr, LVGL, hal_infineon, TF-M, MCUboot, Mbed TLS and the other west modules,
+and the Infineon wireless firmware blobs. Each keeps its own license.
+
+Trademarks
+----------
+The code is open; the names are not. BENTO, TESAIoT and TESA names and logos are
+not licensed under Apache-2.0. PSOC, AIROC and ModusToolbox are trademarks of
+Infineon Technologies AG. This is not an Infineon product.

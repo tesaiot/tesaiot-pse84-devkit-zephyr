@@ -1,0 +1,75 @@
+# Waveshare 4.3 inch DSI panel controller options
+#
+# SPDX-License-Identifier: Apache-2.0
+
+if DISPLAY_WAVESHARE43
+
+config DISPLAY_WAVESHARE43_INIT_PRIORITY
+	int "Waveshare panel controller init priority"
+	default 90
+	help
+	  POST_KERNEL init priority. Must be higher (later) than
+	  DISPLAY_GFXSS_INIT_PRIORITY: the panel micro at I2C 0x45 only
+	  responds after the DSI link is powered by the GFXSS.
+
+config DISPLAY_WAVESHARE43_SETTLE_MS
+	int "DSI-to-panel settle delay (ms)"
+	default 500
+	help
+	  Delay between GFXSS/DSI bring-up and first I2C access to the
+	  panel controller. The MTB reference waits 500 ms here; shorter
+	  delays intermittently NAK on real hardware.
+
+config DISPLAY_WAVESHARE43_RETRIES
+	int "I2C transfer retries"
+	default 5
+
+config DISPLAY_WAVESHARE43_OFF_SETTLE_MS
+	int "Settle delay after powering the panel down (ms)"
+	default 120
+	help
+	  Time between POWERON=0 and the POWERON=1 edge that starts the
+	  panel. Long enough for the rails to discharge and the micro's
+	  power-down deaf window to close, otherwise the rising edge is
+	  ACKed and dropped and the panel never lights. Only the 0->1
+	  transition runs the sequencer, so reaching the off state first
+	  is what makes every boot take the same path.
+
+config DISPLAY_WAVESHARE43_ON_SETTLE_MS
+	int "Settle delay after powering the panel up (ms)"
+	default 120
+	help
+	  Fixed stand-in for the power-good poll. Linux waits on PORTB
+	  bit0 for up to a second; this clone's PORTB is static and
+	  cannot be polled, so the board's worst case is waited out
+	  instead. Increase if a cold boot still comes up dark.
+
+config DISPLAY_WAVESHARE43_PWM_RETRIES
+	int "Backlight writes spread across the deaf window"
+	default 5
+	help
+	  Writing POWERON opens a window in which the micro ACKs I2C but
+	  discards it, and brightness reads back as a fake 0xFF, so a
+	  dropped write cannot be detected. Several spaced writes make
+	  sure one lands after the window closes. This is what stops a
+	  cold boot from leaving the panel dark while init reports
+	  success.
+
+config DISPLAY_WAVESHARE43_PWM_GAP_MS
+	int "Gap between backlight writes (ms)"
+	default 40
+	help
+	  Spacing of the writes above. RETRIES x GAP should comfortably
+	  exceed the worst-case deaf window.
+
+config DISPLAY_WAVESHARE43_ALLOW_UNKNOWN_ID
+	bool "Continue when the panel reports an unknown controller ID"
+	default n
+	help
+	  By default an ID register value other than 0xC3/0xDE fails the
+	  init with -ENODEV, matching the MTB reference. Clone panels speak
+	  the same regmap while reporting other IDs - enable this to drive
+	  them anyway. Note this also disarms the check that catches an
+	  unrelated device answering at 0x45.
+
+endif # DISPLAY_WAVESHARE43

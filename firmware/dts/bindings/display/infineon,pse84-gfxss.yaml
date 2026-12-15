@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon PSOC Edge 84 GFXSS graphics subsystem: Vivante DCNano display
+  controller with integrated Synopsys MIPI DSI host (video mode).
+
+  The driver scans out RGB565 full frames from SOCMEM and converts to
+  RGB888 (vivD24) on the DSI link. Width must yield a 128-byte-aligned
+  stride (e.g. 832 for a 800-pixel panel at 16 bpp). Timing defaults
+  match the Waveshare 4.3" DSI panel as used by the KIT_PSE84_AI
+  reference firmware (1 lane @ 810 Mbps, pixel clock 33.768 MHz,
+  h 10/210/20, v 5/20/20).
+
+compatible: "infineon,pse84-gfxss"
+
+include: [base.yaml, display-controller.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  interrupt-names:
+    required: true
+    description: |
+      Must contain "dc" (frame-done). "gpu" and "dsi" may be listed for
+      completeness; they are unused until the VGLite backend lands.
+
+  framebuffer-region:
+    type: phandle
+    required: true
+    description: |
+      zephyr,memory-region node holding the two full-frame scan-out
+      buffers (2 x width x height x 2 bytes, SOCMEM). The DC is pointed
+      at the start of this region until the first display_write().
+
+  dsi-lanes:
+    type: int
+    default: 1
+    description: Number of DSI data lanes.
+
+  dsi-per-lane-mbps:
+    type: int
+    default: 810
+    description: |
+      DSI link rate per lane in Mbps. The AI-kit reference firmware uses
+      810; the EVAL-kit reference file carries 850.
+
+  pixel-clock-khz:
+    type: int
+    default: 33768
+    description: DPI pixel clock in kHz.
+
+  hsync-len:
+    type: int
+    default: 10
+    description: Horizontal sync width in pixel clocks.
+
+  hfp:
+    type: int
+    default: 210
+    description: Horizontal front porch in pixel clocks.
+
+  hbp:
+    type: int
+    default: 20
+    description: Horizontal back porch in pixel clocks.
+
+  vsync-len:
+    type: int
+    default: 5
+    description: Vertical sync width in lines.
+
+  vfp:
+    type: int
+    default: 20
+    description: Vertical front porch in lines.
+
+  vbp:
+    type: int
+    default: 20
+    description: Vertical back porch in lines.
+
+  clock-frequency:
+    type: int
+    default: 399999999
+    description: GFXSS core clock in Hz (clockHz of cy_stc_gfx_config_t).
+
+  disable-gpu:
+    type: boolean
+    description: Keep the GCNANO GPU power-gated (GPU is enabled by default).

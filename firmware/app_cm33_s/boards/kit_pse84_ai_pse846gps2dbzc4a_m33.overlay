@@ -1,0 +1,27 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * D-PHY PLL reference clock, the last hop of the display chain.
+ *
+ * CLK_HF12 feeds the MIPI D-PHY PLL and must run at 24 MHz (AN237939): the
+ * PDL programs the PHY PLL from a table hard-coded for a 24 MHz reference,
+ * through a write-only test bus that no register dump can check. The board
+ * DTS enables path_mux4 but never sets its source, so it stays on the SoC
+ * default 50 MHz IHO and the lane runs at 50/24 x the requested bit rate -
+ * a stream the panel silently cannot decode (DSI INT_ST1 bit 19 latches).
+ *
+ * The reference design feeds the external 24 MHz crystal on P7.4 into
+ * srss.ext_clk -> path 4 -> CLK_HF12 / 1. The pin routing and
+ * Cy_SysClk_ExtClkSetFrequency() live in src/dphy_refclk.c; the mux source
+ * must be set HERE because the clock-control driver re-applies the
+ * devicetree value after any code that runs earlier.
+ */
+
+#include <zephyr/dt-bindings/clock/ifx_clock_source_pse8xx.h>
+
+&path_mux4 {
+	source-path = <IFX_CAT1_CLKPATH_IN_EXT>;
+};
