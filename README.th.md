@@ -46,8 +46,8 @@ Zephyr รองรับชิปตัวนี้แล้ว แต่ยั
 - **บันทึกการแก้ปัญหา** [KNOWHOW.md](KNOWHOW.md) รวมปัญหาฮาร์ดแวร์ที่เราเจอและวิธีแก้ (ภาษาอังกฤษ)
 
 <div align="center">
-<img src="docs/assets/home-screen.png" alt="หน้า Home บน TESAIoT Dev Kit" width="560">
-<br><sub>หน้า Home จับภาพจาก TESAIoT Dev Kit</sub>
+<img src="docs/assets/home-screen.png" alt="หน้า Home ใน simulator" width="560">
+<br><sub>หน้า Home ใน simulator ค่าเซนเซอร์เป็นค่าจำลอง</sub>
 </div>
 
 ## สถานะ

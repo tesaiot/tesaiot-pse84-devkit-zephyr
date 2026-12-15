@@ -47,8 +47,8 @@ This is a **Developer Preview**. Read [Status](#status) before you plan work on 
 - **Bring-up notes.** [KNOWHOW.md](KNOWHOW.md) records the hardware problems we hit and how we fixed them.
 
 <div align="center">
-<img src="docs/assets/home-screen.png" alt="Home screen on the TESAIoT Dev Kit" width="560">
-<br><sub>The Home screen, captured from a TESAIoT Dev Kit</sub>
+<img src="docs/assets/home-screen.png" alt="Home screen in the simulator" width="560">
+<br><sub>The Home screen in the simulator, with simulated sensor values</sub>
 </div>
 
 ## Status
