@@ -23,11 +23,11 @@ document.documentElement.lang=q||(s==="th"||s==="en"?s:/^th/i.test(navigator.lan
 <header class="site"><div class="wrap bar">
 <a class="brand" href="#main"><span>TESA<b>IoT</b> Zephyr</span></a>
 <nav aria-label="Main">
+<a href="#adds"><span class="th" lang="th">จุดเด่น</span><span class="en" lang="en">Highlights</span></a>
+<a href="#simulator"><span class="th" lang="th">จำลองหน้าจอ</span><span class="en" lang="en">Simulator</span></a>
 <a href="#zephyr">Zephyr</a>
 <a href="#status"><span class="th" lang="th">สถานะ</span><span class="en" lang="en">Status</span></a>
 <a href="#start"><span class="th" lang="th">เริ่มใช้งาน</span><span class="en" lang="en">Get started</span></a>
-<a href="#code"><span class="th" lang="th">โครงสร้างโค้ด</span><span class="en" lang="en">Code</span></a>
-<a href="#help"><span class="th" lang="th">ร่วมพัฒนา</span><span class="en" lang="en">Contribute</span></a>
 <a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr">GitHub</a>
 </nav>
 <button class="lang" type="button" id="lang"><span class="th" lang="en">English</span><span class="en" lang="th">ไทย</span></button>
@@ -37,8 +37,41 @@ document.documentElement.lang=q||(s==="th"||s==="en"?s:/^th/i.test(navigator.lan
 <span class="tag">Developer Preview</span>
 <h1><span class="th" lang="th">Zephyr บน PSOC Edge <em>พร้อมจอสัมผัส</em></span><span class="en" lang="en">Zephyr on PSOC Edge, <em>touch screen included</em></span></h1>
 <p class="lead th" lang="th">ไดรเวอร์ การบูตสาม image และหน้าจอ LVGL สำหรับ TESAIoT Dev Kit บน Zephyr v4.5.0 ใช้ west กับ Zephyr SDK โดยไม่ต้องสร้างโปรเจกต์ ModusToolbox</p><p class="lead en" lang="en">Drivers, a three-image boot and an LVGL interface for the TESAIoT Dev Kit on Zephyr v4.5.0. It builds with west and the Zephyr SDK; no ModusToolbox project is needed.</p>
-<div class="actions"><a class="btn main" href="#start"><span class="th" lang="th">เริ่มใช้งาน</span><span class="en" lang="en">Get started</span></a><a class="btn" href="#status"><span class="th" lang="th">ดูว่าอะไรใช้ได้แล้ว</span><span class="en" lang="en">See what works</span></a></div>
+<div class="actions"><a class="btn main" href="#start"><span class="th" lang="th">เริ่มใช้งาน</span><span class="en" lang="en">Get started</span></a><a class="btn" href="#adds"><span class="th" lang="th">ดูจุดเด่น</span><span class="en" lang="en">See the highlights</span></a></div>
 </div><img src="assets/tesaiot-dev-kit.webp" width="700" height="466" alt="TESAIoT Dev Kit"></div></section>
+
+<section id="adds"><div class="wrap">
+<h2><span class="th" lang="th">จุดเด่นที่เพิ่ม <em>จาก Zephyr เดิม</em></span><span class="en" lang="en">What you get <em>beyond Zephyr</em></span></h2>
+<p class="intro th" lang="th">Zephyr v4.5.0 ยังไม่มีสิ่งเหล่านี้ให้พร้อมใช้บนบอร์ดนี้</p><p class="intro en" lang="en">None of this comes ready to use in Zephyr v4.5.0 for this board.</p>
+<div class="cores">
+<div class="core"><h3><span class="th" lang="th">จอที่ใช้งานได้จริง</span><span class="en" lang="en">The display, working</span></h3><p class="th" lang="th">ไดรเวอร์ MIPI-DSI สำหรับจอ 4.3 นิ้ว 800×480 ใช้ display API ของ Zephyr โดยตรง</p><p class="en" lang="en">A MIPI-DSI driver for the 4.3" 800×480 screen, written to Zephyr's own display API.</p></div>
+<div class="core"><h3><span class="th" lang="th">ระบบสัมผัสกับ LVGL</span><span class="en" lang="en">Touch and LVGL</span></h3><p class="th" lang="th">มีหน้าจอให้เริ่มต่อยอดได้ทันที ทั้งหน้า Home เซนเซอร์ อุปกรณ์ควบคุม และ Wi-Fi</p><p class="en" lang="en">A finished interface to start from: Home, sensor, control and Wi-Fi pages.</p></div>
+<div class="core"><h3><span class="th" lang="th">Wi-Fi แยกคอร์</span><span class="en" lang="en">Wi-Fi on its own core</span></h3><p class="th" lang="th">ระบบเครือข่ายทำงานบน CM33 ส่วนหน้าจอทำงานบน CM55</p><p class="en" lang="en">The network runs on the CM33 and the screen on the CM55.</p></div>
+<div class="core"><h3><span class="th" lang="th">เป็น Zephyr ทั้งสามส่วน</span><span class="en" lang="en">Zephyr on all three sides</span></h3><p class="th" lang="th">image ฝั่ง secure, non-secure และหน้าจอเป็น Zephyr ทั้งหมด build ด้วยคำสั่งเดียว</p><p class="en" lang="en">Secure, non-secure and UI images are all Zephyr. One command builds them.</p></div>
+<div class="core"><h3><span class="th" lang="th">พร้อมใช้กับ Dev Kit</span><span class="en" lang="en">Ready for the Dev Kit</span></h3><p class="th" lang="th">ตั้งค่าเซนเซอร์ ตัวต้านทานปรับค่า สวิตช์ และ RGB matrix ไว้ให้แล้ว</p><p class="en" lang="en">Sensors, potentiometers, switches and the RGB matrix are already set up.</p></div>
+<div class="core"><h3><span class="th" lang="th">แสดงภาษาไทยบนจอ</span><span class="en" lang="en">Thai on the screen</span></h3><p class="th" lang="th">มีฟอนต์ไทย และจัดตำแหน่งสระกับวรรณยุกต์ที่ซ้อนกันแบบที่พบบ่อยให้</p><p class="en" lang="en">Thai fonts, with common stacked vowels and tone marks in the right place.</p></div>
+</div>
+<p class="note"><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#what-this-repository-adds"><span class="th" lang="th">ดูตารางเทียบกับ Zephyr v4.5.0</span><span class="en" lang="en">Compare with Zephyr v4.5.0 in detail</span></a></p>
+</div></section>
+
+<section id="simulator"><div class="wrap two">
+<div><h2><span class="th" lang="th">ลองหน้าจอ <em>โดยไม่ต้องมีบอร์ด</em></span><span class="en" lang="en">Try the UI <em>without a board</em></span></h2>
+<p class="th" lang="th">โค้ดหน้าจอชุดเดียวกับบนบอร์ดเปิดเป็นหน้าต่างบนคอมพิวเตอร์ได้ ใช้เมาส์แทนนิ้ว ส่วนค่าเซนเซอร์และ Wi-Fi เป็นค่าจำลอง ต้องมี Docker</p><p class="en" lang="en">The same UI source that runs on the board opens in a window on your computer, with the mouse as your finger. Sensor values and Wi-Fi are simulated. It needs Docker.</p>
+<pre tabindex="0">./sim/sim.sh setup
+./sim/sim.sh window</pre></div>
+<figure><img class="shot" src="assets/home-screen.png" width="800" height="480" loading="lazy" alt="Home screen"><figcaption><span class="th" lang="th">หน้า Home ใน simulator ค่าเซนเซอร์เป็นค่าจำลอง</span><span class="en" lang="en">The Home screen in the simulator, with simulated sensor values</span></figcaption></figure>
+</div></section>
+
+<section><div class="wrap">
+<h2><span class="th" lang="th">สาม image แบ่งงานกันตามคอร์</span><span class="en" lang="en">Three images, one job per core</span></h2>
+<p class="intro th" lang="th">แต่ละ image เป็นแอป Zephyr แยกกัน build พร้อมกันได้ด้วยคำสั่งเดียว</p><p class="intro en" lang="en">Each image is its own Zephyr application. One command builds all three.</p>
+<div class="cores">
+<div class="core"><h3>Cortex-M33 Secure</h3><p class="th" lang="th">บูตก่อน ตั้งสิทธิ์หน่วยความจำและอุปกรณ์ แล้วปล่อยคอร์อื่นทำงาน</p><p class="en" lang="en">Boots first, sets memory and peripheral access, then starts the rest</p><code>app_cm33_s</code></div>
+<div class="core"><h3>Cortex-M33 Non-secure</h3><p class="th" lang="th">คุม Wi-Fi และตั้งนาฬิกาจากอินเทอร์เน็ต</p><p class="en" lang="en">Runs Wi-Fi and sets the clock from the internet</p><code>app_cm33_nsr</code></div>
+<div class="core hot"><h3>Cortex-M55</h3><p class="th" lang="th">จอ ระบบสัมผัส หน้าจอ LVGL และเซนเซอร์</p><p class="en" lang="en">Display, touch, the LVGL interface and sensors</p><code>app_cm55</code></div>
+</div>
+<p class="ipc"><span class="th" lang="th">คอร์ M33 Non-secure และ M55 ส่งข้อความหากันผ่านหน่วยความจำร่วม</span><span class="en" lang="en">The M33 Non-secure and M55 cores exchange messages through shared memory</span></p>
+</div></section>
 
 <section id="zephyr"><div class="wrap">
 <h2><span class="th" lang="th">Zephyr รองรับ <em>PSOC Edge</em> แล้ว</span><span class="en" lang="en">Zephyr now supports <em>PSOC Edge</em></span></h2>
@@ -54,47 +87,14 @@ document.documentElement.lang=q||(s==="th"||s==="en"?s:/^th/i.test(navigator.lan
 <figure><img class="shot arch" src="assets/zephyr-architecture.png" width="692" height="617" loading="lazy" alt="Zephyr system architecture"><figcaption><span class="th" lang="th">สถาปัตยกรรมของ Zephyr ภาพจาก Zephyr Project (Apache-2.0) ภาพนี้แสดง Zephyr ทั้งระบบ ดู<a href="#status">ส่วนที่ใช้ได้ในชุดนี้</a></span><span class="en" lang="en">Zephyr system architecture. Image: Zephyr Project, Apache-2.0. It shows Zephyr as a whole; see <a href="#status">what works here</a>.</span></figcaption></figure></div>
 </div></section>
 
-<section id="adds"><div class="wrap">
-<h2><span class="th" lang="th">สิ่งที่เราเพิ่ม <em>จาก Zephyr เดิม</em></span><span class="en" lang="en">What we add <em>to Zephyr</em></span></h2>
-<p class="intro th" lang="th">เทียบกับ Zephyr v4.5.0 ตามที่เผยแพร่</p><p class="intro en" lang="en">Compared with Zephyr v4.5.0 as released.</p>
-<div class="scroll"><table><thead><tr><th><span class="th" lang="th">ความสามารถ</span><span class="en" lang="en">Feature</span></th><th>Zephyr v4.5.0</th><th><span class="th" lang="th">เมื่อใช้ repo นี้</span><span class="en" lang="en">With this repository</span></th></tr></thead><tbody>
-<tr><td><span class="th" lang="th">จอ MIPI-DSI 4.3 นิ้ว</span><span class="en" lang="en">4.3" MIPI-DSI display</span></td><td><span class="th" lang="th">ไม่มีไดรเวอร์สำหรับส่วนขับจอของ PSOC Edge</span><span class="en" lang="en">No driver for the PSOC Edge display block</span></td><td class="has"><span class="th" lang="th">มีไดรเวอร์ที่ใช้ display API ของ Zephyr</span><span class="en" lang="en">Driver written to Zephyr's display API</span></td></tr>
-<tr><td><span class="th" lang="th">ระบบสัมผัสของจอ</span><span class="en" lang="en">Touch on that display</span></td><td><span class="th" lang="th">ยังไม่ได้ตั้งค่าไว้</span><span class="en" lang="en">Not set up</span></td><td class="has"><span class="th" lang="th">ใช้กับ LVGL ได้</span><span class="en" lang="en">Works with LVGL</span></td></tr>
-<tr><td><span class="th" lang="th">Wi-Fi บน CM33 ฝั่ง non-secure</span><span class="en" lang="en">Wi-Fi from the CM33 non-secure core</span></td><td><span class="th" lang="th">target นี้ของ KIT_PSE84_AI ยังไม่มีอุปกรณ์ Wi-Fi</span><span class="en" lang="en">KIT_PSE84_AI has no Wi-Fi device in this target</span></td><td class="has"><span class="th" lang="th">ค้นหา เชื่อมต่อ และตั้งนาฬิกาได้</span><span class="en" lang="en">Scan, connect and set the clock</span></td></tr>
-<tr><td><span class="th" lang="th">Zephyr สาม image ทำงานพร้อมกัน</span><span class="en" lang="en">Three Zephyr images together</span></td><td><span class="th" lang="th">ฝั่ง secure ใช้ TF-M และต้อง build แยกกัน</span><span class="en" lang="en">The secure side uses TF-M, and the images are built separately</span></td><td class="has"><span class="th" lang="th">ทั้งสาม image เป็น Zephyr และ build ด้วยคำสั่งเดียว</span><span class="en" lang="en">All three are Zephyr, built by one command</span></td></tr>
-<tr><td>TESAIoT Dev Kit</td><td><span class="th" lang="th">ไม่มีในรายการ</span><span class="en" lang="en">Not listed</span></td><td class="has"><span class="th" lang="th">เป็น shield ของ Zephyr: ตัวต้านทานปรับค่า สวิตช์ RGB matrix</span><span class="en" lang="en">A Zephyr shield: potentiometers, switches, RGB matrix</span></td></tr>
-<tr><td><span class="th" lang="th">ข้อความไทยใน LVGL</span><span class="en" lang="en">Thai text in LVGL</span></td><td><span class="th" lang="th">ไม่มีการจัดตำแหน่งสระและวรรณยุกต์ไทย</span><span class="en" lang="en">No Thai vowel and tone mark placement</span></td><td class="has"><span class="th" lang="th">จัดตำแหน่งสระและวรรณยุกต์ที่ซ้อนกันแบบที่พบบ่อยให้</span><span class="en" lang="en">Common stacked marks are placed correctly</span></td></tr>
-<tr><td><span class="th" lang="th">เปิดหน้าจอนี้โดยไม่ต้องมีบอร์ด</span><span class="en" lang="en">This UI without a board</span></td><td><span class="th" lang="th">มีเฉพาะตัว simulator</span><span class="en" lang="en">The simulator only</span></td><td class="has"><span class="th" lang="th">โค้ดหน้าจอชุดเดียวกับบนบอร์ดเปิดเป็นหน้าต่างได้</span><span class="en" lang="en">The board's UI source runs in a window</span></td></tr>
-</tbody></table></div>
-</div></section>
-
-<section><div class="wrap">
-<h2><span class="th" lang="th">สาม image แบ่งงานกันตามคอร์</span><span class="en" lang="en">Three images, one job per core</span></h2>
-<p class="intro th" lang="th">แต่ละ image เป็นแอป Zephyr แยกกัน build พร้อมกันได้ด้วยคำสั่งเดียว</p><p class="intro en" lang="en">Each image is its own Zephyr application. One command builds all three.</p>
-<div class="cores">
-<div class="core"><h3>Cortex-M33 Secure</h3><p class="th" lang="th">บูตก่อน ตั้งสิทธิ์หน่วยความจำและอุปกรณ์ แล้วปล่อยคอร์อื่นทำงาน</p><p class="en" lang="en">Boots first, sets memory and peripheral access, then starts the rest</p><code>app_cm33_s</code></div>
-<div class="core"><h3>Cortex-M33 Non-secure</h3><p class="th" lang="th">คุม Wi-Fi และตั้งนาฬิกาจากอินเทอร์เน็ต</p><p class="en" lang="en">Runs Wi-Fi and sets the clock from the internet</p><code>app_cm33_nsr</code></div>
-<div class="core hot"><h3>Cortex-M55</h3><p class="th" lang="th">จอ ระบบสัมผัส หน้าจอ LVGL และเซนเซอร์</p><p class="en" lang="en">Display, touch, the LVGL interface and sensors</p><code>app_cm55</code></div>
-</div>
-<p class="ipc"><span class="th" lang="th">คอร์ M33 Non-secure และ M55 ส่งข้อความหากันผ่านหน่วยความจำร่วม</span><span class="en" lang="en">The M33 Non-secure and M55 cores exchange messages through shared memory</span></p>
-</div></section>
-
 <section id="status"><div class="wrap">
-<h2><span class="th" lang="th">อะไรใช้ได้ <em>และอะไรยังไม่ได้</em></span><span class="en" lang="en">What works, <em>and what does not</em></span></h2>
-<p class="intro th" lang="th">ทดสอบบน TESAIoT Dev Kit กับ Zephyr v4.5.0 เดือนธันวาคม 2026 ส่วน KIT_PSE84_AI ที่ไม่มีบอร์ดฐาน build ผ่าน แต่ยังไม่ได้ทดสอบบนบอร์ดจริงกับรุ่นนี้</p><p class="intro en" lang="en">Tested on the TESAIoT Dev Kit with Zephyr v4.5.0 in December 2026. The KIT_PSE84_AI without the base board builds, but has not been run on this version.</p>
-<div class="scroll"><table><thead><tr><th><span class="th" lang="th">ความสามารถ</span><span class="en" lang="en">Feature</span></th><th><span class="th" lang="th">สถานะ</span><span class="en" lang="en">State</span></th><th><span class="th" lang="th">หมายเหตุ</span><span class="en" lang="en">Note</span></th></tr></thead><tbody>
-<tr><td><span class="th" lang="th">จอ สัมผัส และหน้า Home</span><span class="en" lang="en">Display, touch, Home screen</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
-<tr><td><span class="th" lang="th">เซนเซอร์การเคลื่อนไหว ความดัน อุณหภูมิ ความชื้น</span><span class="en" lang="en">Motion, pressure, temperature, humidity</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
-<tr><td><span class="th" lang="th">เข็มทิศ</span><span class="en" lang="en">Compass</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td><span class="th" lang="th">ถ้าขึ้น --- หลัง flash ให้ถอดสายแล้วเสียบใหม่</span><span class="en" lang="en">If it shows --- after flashing, unplug the board and plug it in again</span></td></tr>
-<tr><td><span class="th" lang="th">ตัวต้านทานปรับค่า สวิตช์ และ RGB matrix</span><span class="en" lang="en">Potentiometers, switches, RGB matrix</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td></td></tr>
-<tr><td><span class="th" lang="th">ค้นหาและเชื่อมต่อ Wi-Fi</span><span class="en" lang="en">Wi-Fi scan and connect</span></td><td><span class="state ok"><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Works</span></span></td><td><span class="th" lang="th">ครั้งแรกหลังเปิดเครื่องอาจต่อไม่ติด ระบบจะลองใหม่เอง</span><span class="en" lang="en">The first attempt after power-up can fail; it retries by itself</span></td></tr>
-<tr><td><span class="th" lang="th">จำรหัสผ่าน Wi-Fi</span><span class="en" lang="en">Saving the Wi-Fi password</span></td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td><span class="th" lang="th">ต้องกรอกใหม่ทุกครั้งที่เปิดเครื่อง</span><span class="en" lang="en">Enter it again after each restart</span></td></tr>
-<tr><td>Bluetooth LE</td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td></td></tr>
-<tr><td><span class="th" lang="th">OPTIGA Trust M (หน้า HSM)</span><span class="en" lang="en">OPTIGA Trust M (HSM page)</span></td><td><span class="state no"><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not working</span></span></td><td><span class="th" lang="th">หน้าจอเปิดได้และแสดง NOT CONNECTED</span><span class="en" lang="en">The page opens and says NOT CONNECTED</span></td></tr>
-<tr><td><span class="th" lang="th">CapSense, CAN, UART / PWM / GPIO บนหัวต่อ, การเก็บข้อมูลใน RRAM</span><span class="en" lang="en">CapSense, CAN, header UART / PWM / GPIO, storage on RRAM</span></td><td><span class="state na"><span class="th" lang="th">ยังไม่ได้ทดสอบ</span><span class="en" lang="en">Not tested</span></span></td><td><span class="th" lang="th">build ผ่าน</span><span class="en" lang="en">It builds</span></td></tr>
-<tr><td><span class="th" lang="th">Edge AI บน NPU, MicroPython, BENTO IDE</span><span class="en" lang="en">Edge AI on the NPU, MicroPython, BENTO IDE</span></td><td><span class="state na"><span class="th" lang="th">ไม่มีในรุ่นนี้</span><span class="en" lang="en">Not included</span></span></td><td><span class="th" lang="th">ใช้ Dev Kit SDK แทน</span><span class="en" lang="en">Use the Dev Kit SDK</span></td></tr>
-</tbody></table></div>
-<p class="note th" lang="th"><strong>ความปลอดภัย:</strong> อย่าใช้รุ่นนี้ปกป้องข้อมูลสำคัญ เลขสุ่มบนคอร์ที่คุม Wi-Fi ยังเดาได้ และการบูตยังไม่ได้ใช้กุญแจลงนาม</p><p class="note en" lang="en"><strong>Security:</strong> do not use this preview to protect anything. Random numbers on the Wi-Fi core are predictable, and boot images are not signed with a key.</p>
+<h2><span class="th" lang="th">ตอนนี้ <em>ไปถึงไหนแล้ว</em></span><span class="en" lang="en">Where it <em>stands today</em></span></h2>
+<p class="intro th" lang="th">ทดสอบบน TESAIoT Dev Kit กับ Zephyr v4.5.0 เดือนธันวาคม 2026</p><p class="intro en" lang="en">Tested on the TESAIoT Dev Kit with Zephyr v4.5.0 in December 2026.</p>
+<div class="two top"><div><h3><span class="th" lang="th">ใช้ได้บนบอร์ดจริง</span><span class="en" lang="en">Works on the board</span></h3>
+<ul class="ticks yes"><li><span class="th" lang="th">จอ ระบบสัมผัส และหน้า Home</span><span class="en" lang="en">Display, touch and Home screen</span></li><li><span class="th" lang="th">การเคลื่อนไหว เข็มทิศ ความดัน อุณหภูมิ และความชื้น</span><span class="en" lang="en">Motion, compass, pressure, temperature and humidity</span></li><li><span class="th" lang="th">ตัวต้านทานปรับค่า สวิตช์ และ RGB matrix</span><span class="en" lang="en">Potentiometers, switches, RGB matrix</span></li><li><span class="th" lang="th">ค้นหาและเชื่อมต่อ Wi-Fi</span><span class="en" lang="en">Wi-Fi scan and connect</span></li></ul></div>
+<div><h3><span class="th" lang="th">ยังใช้ไม่ได้</span><span class="en" lang="en">Not yet</span></h3>
+<ul class="ticks "><li><span class="th" lang="th">Bluetooth LE</span><span class="en" lang="en">Bluetooth LE</span></li><li><span class="th" lang="th">การจำรหัสผ่าน Wi-Fi</span><span class="en" lang="en">Saving the Wi-Fi password</span></li><li><span class="th" lang="th">OPTIGA Trust M</span><span class="en" lang="en">OPTIGA Trust M</span></li><li><span class="th" lang="th">Edge AI บน NPU และ MicroPython</span><span class="en" lang="en">Edge AI on the NPU and MicroPython</span></li></ul></div></div>
+<p class="note th" lang="th">รุ่นนี้เป็น Developer Preview จึงยังไม่ควรใช้ปกป้องข้อมูลสำคัญ <a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/README.th.md#สถานะ">ดูสถานะทั้งหมดและเรื่องความปลอดภัย</a></p><p class="note en" lang="en">This is a Developer Preview: do not use it to protect anything yet. <a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#status">Full status and security notes</a></p>
 </div></section>
 
 <section id="start" class="dark"><div class="wrap">
@@ -113,64 +113,6 @@ firmware/scripts/setup_workspace.sh
 <p class="note th" lang="th">ต้องติดตั้ง ModusToolbox Programming Tools ของ Infineon เพื่อใช้ OpenOCD การ flash จะเขียนทับเฟิร์มแวร์เดิมบนบอร์ด ให้เก็บไฟล์ที่ต้องการใช้ย้อนกลับไว้ก่อน</p><p class="note en" lang="en">This needs Infineon ModusToolbox Programming Tools for its OpenOCD. Flashing replaces the firmware on the board, so keep a copy of the image you want to go back to.</p></div>
 </div></div></section>
 
-<section id="simulator"><div class="wrap two">
-<div><h2><span class="th" lang="th">ลองหน้าจอ <em>โดยไม่ต้องมีบอร์ด</em></span><span class="en" lang="en">Try the UI <em>without a board</em></span></h2>
-<p class="th" lang="th">โค้ดหน้าจอชุดเดียวกับบนบอร์ดเปิดเป็นหน้าต่างบนคอมพิวเตอร์ได้ ใช้เมาส์แทนนิ้ว ส่วนค่าเซนเซอร์และ Wi-Fi เป็นค่าจำลอง ต้องมี Docker</p><p class="en" lang="en">The same UI source that runs on the board opens in a window on your computer, with the mouse as your finger. Sensor values and Wi-Fi are simulated. It needs Docker.</p>
-<pre tabindex="0">./sim/sim.sh setup
-./sim/sim.sh window</pre></div>
-<figure><img class="shot" src="assets/home-screen.png" width="800" height="480" loading="lazy" alt="Home screen"><figcaption><span class="th" lang="th">หน้า Home ใน simulator ค่าเซนเซอร์เป็นค่าจำลอง</span><span class="en" lang="en">The Home screen in the simulator, with simulated sensor values</span></figcaption></figure>
-</div></section>
-
-<section id="code"><div class="wrap">
-<h2><span class="th" lang="th">โครงสร้าง <em>ของโค้ด</em></span><span class="en" lang="en">How the code is <em>organised</em></span></h2>
-<p class="intro th" lang="th">แต่ละ image มีโฟลเดอร์ของตัวเอง ทั้งสองบอร์ดใช้ไดรเวอร์และหน้าจอชุดเดียวกัน ส่วน simulator ใช้หน้าจอชุดเดียวกันนี้</p><p class="intro en" lang="en">Each image has its own folder. Both boards share the same drivers and UI pages, and the simulator runs the same UI pages.</p>
-<div class="two top"><dl class="tree">
-<div><dt>firmware/</dt><dd></dd></div>
-<div class=sub><dt>app_cm33_s/</dt><dd><span class="th" lang="th">image ฝั่ง secure: บูตก่อน</span><span class="en" lang="en">Secure image: boots first</span></dd></div>
-<div class=sub><dt>app_cm33_nsr/</dt><dd><span class="th" lang="th">image ฝั่ง non-secure: Wi-Fi นาฬิกา</span><span class="en" lang="en">Non-secure image: Wi-Fi, clock</span></dd></div>
-<div class=sub><dt>app_cm55/</dt><dd><span class="th" lang="th">image หน้าจอ: จอ สัมผัส เซนเซอร์</span><span class="en" lang="en">UI image: display, touch, sensors</span></dd></div>
-<div class=sub><dt>app_sim/</dt><dd><span class="th" lang="th">หน้าจอชุดเดียวกันบนคอมพิวเตอร์</span><span class="en" lang="en">The same UI as a desktop program</span></dd></div>
-<div class=sub><dt>boards/shields/</dt><dd><span class="th" lang="th">shield ของ TESAIoT Dev Kit</span><span class="en" lang="en">TESAIoT Dev Kit shield</span></dd></div>
-<div class=sub><dt>drivers/</dt><dd><span class="th" lang="th">จอ สัมผัส CapSense RGB matrix</span><span class="en" lang="en">Display, touch, CapSense, RGB matrix</span></dd></div>
-<div class=sub><dt>modules/</dt><dd><span class="th" lang="th">หน้าจอ ข้อความระหว่างคอร์ ฟอนต์</span><span class="en" lang="en">UI pages, core-to-core messages, fonts</span></dd></div>
-<div class=sub><dt>patches/</dt><dd><span class="th" lang="th">ส่วนที่แก้ใน Zephyr และโมดูล</span><span class="en" lang="en">Changes to Zephyr and its modules</span></dd></div>
-<div class=sub><dt>scripts/</dt><dd><span class="th" lang="th">ติดตั้ง build flash ทดสอบ</span><span class="en" lang="en">Set up, build, flash, test</span></dd></div>
-<div class=sub><dt>tests/</dt><dd><span class="th" lang="th">ชุดทดสอบที่ CI รัน</span><span class="en" lang="en">Tests that CI runs</span></dd></div>
-<div><dt>sim/</dt><dd><span class="th" lang="th">ตัวเปิด simulator และชุดไล่ดูหน้าจอ</span><span class="en" lang="en">Simulator launcher and UI tour</span></dd></div>
-<div><dt>docs/</dt><dd><span class="th" lang="th">หน้าเว็บของโครงการ</span><span class="en" lang="en">The project web page</span></dd></div>
-</dl>
-<div><h3><span class="th" lang="th">จะแก้หรือเพิ่ม ต้องไปที่ไหน</span><span class="en" lang="en">Where should my change go?</span></h3><dl class="feats where">
-<div><dt><span class="th" lang="th">หน้าจอใหม่</span><span class="en" lang="en">A new UI page</span></dt><dd><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/tree/main/firmware/modules/bento_ui"><code>firmware/modules/bento_ui</code></a></dd></div>
-<div><dt><span class="th" lang="th">ไดรเวอร์ใหม่</span><span class="en" lang="en">A new driver</span></dt><dd><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/tree/main/firmware/drivers"><code>firmware/drivers</code></a></dd></div>
-<div><dt><span class="th" lang="th">ขาและอุปกรณ์ของ Dev Kit</span><span class="en" lang="en">Dev Kit pins and devices</span></dt><dd><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/tree/main/firmware/boards/shields/tesaiot_base"><code>firmware/boards/shields/tesaiot_base</code></a></dd></div>
-<div><dt><span class="th" lang="th">โค้ด Wi-Fi และเครือข่าย</span><span class="en" lang="en">Wi-Fi and network code</span></dt><dd><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/tree/main/firmware/app_cm33_nsr"><code>firmware/app_cm33_nsr</code></a></dd></div>
-</dl></div></div>
-</div></section>
-
-<section id="help" class="dark"><div class="wrap">
-<h2><span class="th" lang="th">มาช่วยกัน <em>ทำให้เสร็จ</em></span><span class="en" lang="en">Help us <em>finish it</em></span></h2>
-<p class="intro th" lang="th">รุ่นนี้ยังไม่เสร็จ และเราอยากให้นักพัฒนามาช่วยกันทำต่อ เลือกงานจากตารางนี้ หรือเสนองานของคุณเองก็ได้</p><p class="intro en" lang="en">This preview is unfinished, and we would like to finish it with you. Pick a task, or bring your own.</p>
-<div class="scroll"><table><thead><tr><th><span class="th" lang="th">งาน</span><span class="en" lang="en">Task</span></th><th><span class="th" lang="th">เริ่มอ่านที่</span><span class="en" lang="en">Start here</span></th><th><span class="th" lang="th">สิ่งที่ต้องมี</span><span class="en" lang="en">You need</span></th></tr></thead><tbody>
-<tr><td><span class="th" lang="th">จำรหัสผ่าน Wi-Fi หลังเปิดเครื่องใหม่</span><span class="en" lang="en">Keep the Wi-Fi password after a restart</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/docs/STORAGE.md">STORAGE.md</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td><span class="th" lang="th">เลขสุ่มจริงบน CM33 ฝั่ง non-secure</span><span class="en" lang="en">Real random numbers on the CM33 non-secure core</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/KNOWHOW.md#14-trng-entropy--dead-end-analysis-read-before-writing-a-trng-driver">KNOWHOW.md §14</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td>Bluetooth LE</td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/docs/wifi-ble-cm33ns.md">wifi-ble-cm33ns.md</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td><span class="th" lang="th">ให้ Wi-Fi ต่อติดตั้งแต่ครั้งแรกหลังเปิดเครื่อง</span><span class="en" lang="en">A first Wi-Fi connection that does not fail after power-up</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/app_cm33_nsr/src/wifi_service.c">wifi_service.c</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td><span class="th" lang="th">ทดสอบ CapSense, CAN และ UART, PWM, GPIO บนหัวต่อ</span><span class="en" lang="en">Test CapSense, CAN and the header UART, PWM and GPIO</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/docs/QWA309_HARDWARE_MAP.md">QWA309_HARDWARE_MAP.md</a></td><td>Dev Kit</td></tr>
-<tr><td><span class="th" lang="th">ทดสอบบอร์ดเปล่ากับ Zephyr v4.5.0</span><span class="en" lang="en">Test the bare kit with Zephyr v4.5.0</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/README.md">README.md</a></td><td><span class="th" lang="th">KIT_PSE84_AI กับจอ</span><span class="en" lang="en">KIT_PSE84_AI and display</span></td></tr>
-<tr><td><span class="th" lang="th">วาดภาพด้วย GPU (มีโค้ดแล้ว แต่ยังปิดไว้)</span><span class="en" lang="en">Draw with the GPU (the code is there, switched off)</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/modules/vglite/Kconfig">Kconfig</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td><span class="th" lang="th">ส่งสิ่งที่เราแก้กลับไปที่ Zephyr</span><span class="en" lang="en">Send our fixes to Zephyr</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/firmware/docs/UPSTREAM_ISSUES.md">UPSTREAM_ISSUES.md</a></td><td><span class="th" lang="th">บอร์ดใดก็ได้</span><span class="en" lang="en">Either board</span></td></tr>
-<tr><td><span class="th" lang="th">หน้าจอ ข้อความไทย และเอกสาร</span><span class="en" lang="en">UI pages, Thai text, documentation</span></td><td><a href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/sim/README.md">README.md</a></td><td><span class="th" lang="th">ไม่ต้องมีบอร์ด</span><span class="en" lang="en">No board</span></td></tr>
-</tbody></table></div>
-<div class="steps join">
-<div><h3><span class="th" lang="th">เปิด issue</span><span class="en" lang="en">Open an issue</span></h3><p class="th" lang="th">บอกว่าจะทำเรื่องอะไร เป็นภาษาไทยหรืออังกฤษก็ได้ เพื่อไม่ให้ทำงานซ้ำกัน</p><p class="en" lang="en">Say what you want to work on, in Thai or English, so two people do not do the same work.</p></div>
-<div><h3><span class="th" lang="th">Fork แล้วแยก branch</span><span class="en" lang="en">Fork and branch</span></h3><p class="th" lang="th">ให้ pull request หนึ่งอันแก้เรื่องเดียว</p><p class="en" lang="en">Keep each pull request to one change.</p></div>
-<div><h3><span class="th" lang="th">Build ให้ผ่านทั้งสองบอร์ด</span><span class="en" lang="en">Build for both boards</span></h3><p class="th" lang="th">CI จะ build ซ้ำ รันชุดทดสอบ และไล่ดูหน้าจอให้</p><p class="en" lang="en">CI builds them again and runs the tests and the UI tour.</p></div>
-<div><h3><span class="th" lang="th">บอกว่าทดสอบอะไรแล้ว</span><span class="en" lang="en">Say what you tested</span></h3><p class="th" lang="th">ระบุบอร์ดที่ใช้ ถ้า build อย่างเดียวก็บอกตามนั้นได้</p><p class="en" lang="en">Name the board. "Build only" is fine.</p></div>
-</div>
-<p class="note th" lang="th">ถ้าไม่มีบอร์ด ให้เริ่มจากหน้าจอใน simulator การส่งผลทดสอบจากบอร์ดจริงก็ช่วยได้ แม้ไม่ได้เขียนโค้ด ถ้าสิ่งที่แก้ควรอยู่ใน Zephyr เอง เราอยากส่งกลับไปที่นั่น เพื่อให้ผู้ใช้ PSOC Edge ทุกคนได้ใช้</p><p class="note en" lang="en">No board? Start with the UI in the simulator. A test report from a board also helps, even with no code. If a fix belongs in Zephyr itself, we prefer to send it there so that every PSOC Edge user gets it.</p>
-<div class="actions"><a class="btn fill" href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/issues"><span class="th" lang="th">เปิด issue</span><span class="en" lang="en">Open an issue</span></a><a class="btn" href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/CONTRIBUTING.md"><span class="th" lang="th">กติกาการร่วมพัฒนา</span><span class="en" lang="en">Contribution rules</span></a></div>
-</div></section>
-
 <section id="choose"><div class="wrap">
 <h2><span class="th" lang="th">ควรใช้ชุดไหน</span><span class="en" lang="en">Which one should you use?</span></h2>
 <div class="scroll"><table><thead><tr><th></th><th><span class="th" lang="th">Zephyr (หน้านี้)</span><span class="en" lang="en">Zephyr (this page)</span></th><th><a href="https://tesaiot.github.io/tesaiot-pse84-devkit-sdk/">TESAIoT Dev Kit SDK</a></th></tr></thead><tbody>
@@ -179,6 +121,12 @@ firmware/scripts/setup_workspace.sh
 <tr><td>Edge AI, MicroPython, OPTIGA</td><td><span class="th" lang="th">ยังไม่มี</span><span class="en" lang="en">Not yet</span></td><td><span class="th" lang="th">ใช้ได้</span><span class="en" lang="en">Available</span></td></tr>
 <tr><td><span class="th" lang="th">ความพร้อม</span><span class="en" lang="en">Maturity</span></td><td>Developer Preview</td><td><span class="th" lang="th">มีเฟิร์มแวร์สำเร็จรูปให้ดาวน์โหลด</span><span class="en" lang="en">Ready-made firmware to download</span></td></tr>
 </tbody></table></div>
+</div></section>
+
+<section id="join" class="dark"><div class="wrap">
+<h2><span class="th" lang="th">มาพัฒนา <em>ไปด้วยกัน</em></span><span class="en" lang="en">Build it <em>with us</em></span></h2>
+<p class="intro th" lang="th">โค้ดเปิดให้ใช้ภายใต้ Apache-2.0 ใน README มีรายการงานที่รอคนช่วย จุดเริ่มของแต่ละงาน และงานที่ทำได้โดยไม่ต้องมีบอร์ด</p><p class="intro en" lang="en">The code is open under Apache-2.0. The README lists open tasks, where to start on each, and what you can do without a board.</p>
+<div class="actions"><a class="btn fill th" href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr/blob/main/README.th.md#ชวนมาช่วยกันพัฒนา">ดูงานที่รอคนช่วย</a><a class="btn fill en" href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#help-wanted">See the open tasks</a><a class="btn" href="https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr">GitHub</a></div>
 </div></section>
 </main>
 <footer><div class="wrap">
