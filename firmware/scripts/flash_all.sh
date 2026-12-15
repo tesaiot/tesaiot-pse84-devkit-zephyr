@@ -9,7 +9,8 @@
 # set out of step and the display dark.
 #
 # Usage: flash_all.sh [--kit]     (--kit = bare KIT_PSE84_AI)
-# Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, and OOCD, the
+# Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, PROBE_SERIAL (the
+# KitProg3 serial number; required when two boards are connected), and OOCD, the
 # directory of Infineon's OpenOCD (the one in the Zephyr SDK has no KitProg3).
 set -euo pipefail
 
@@ -18,7 +19,7 @@ TAG=tesa
 case "${1:-}" in
     "") ;;
     --kit) TAG=kit ;;
-    -h|--help) sed -n '5,14p' "$0"; exit 0 ;;
+    -h|--help) sed -n '5,15p' "$0"; exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
 esac
 BUILD="${BUILD:-$WEST_TOP/builds/${TAG}-all}"
@@ -34,6 +35,18 @@ fi
     echo "Infineon OpenOCD not found. Install ModusToolbox Programming Tools" >&2
     echo "and set OOCD to its openocd directory." >&2; exit 1; }
 
+# OpenOCD takes the first probe it finds, so never guess between two boards.
+if [ -z "${PROBE_SERIAL:-}" ]; then
+    if command -v ioreg >/dev/null; then
+        n=$(ioreg -p IOUSB -l -w0 | grep -c '"USB Product Name" = "KitProg3' || true)
+    else
+        n=$(lsusb 2>/dev/null | grep -ci '04b4:f15' || true)
+    fi
+    if [ "$n" -gt 1 ]; then
+        echo "$n KitProg3 boards are connected: set PROBE_SERIAL" >&2; exit 1
+    fi
+fi
+
 SUP="$WEST_TOP/zephyr/boards/infineon/kit_pse84_ai/support"
 IMAGES=(app_cm55/zephyr/zephyr.hex
         app_cm33_nsr/zephyr/zephyr.hex
@@ -44,7 +57,9 @@ for i in "${IMAGES[@]}"; do
 done
 for i in "${IMAGES[@]}"; do
     echo "== flashing $i"
-    "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" -f "$SUP/openocd.cfg" \
+    "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" \
+        ${PROBE_SERIAL:+-c "set _ZEPHYR_BOARD_SERIAL $PROBE_SERIAL"} \
+        -f "$SUP/openocd.cfg" \
         -c init -c "reset init" -c "flash write_image erase {$BUILD/$i}" \
         -c "reset run" -c shutdown
 done

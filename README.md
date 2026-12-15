@@ -23,17 +23,22 @@ Zephyr is pinned to v4.5.0.
 
 ## Status
 
+Tested on the TESAIoT Dev Kit with Zephyr v4.5.0. The bare kit builds with v4.5.0
+but was last run on hardware with an earlier Zephyr version.
+
 | Feature | State |
 |---|---|
 | Display, touch, Home screen | Works on hardware |
 | Motion, pressure, temperature and humidity sensors | Works on hardware |
+| Compass | Works on hardware. If it shows `---` after flashing, unplug the board and plug it in again |
 | Dev Kit potentiometers, switches, RGB matrix | Works on hardware |
-| Wi-Fi scan and connect | Works on hardware, tested before the move to v4.5.0 |
+| Wi-Fi scan and connect | Works on hardware. The first attempt after power-up can fail; it retries by itself. If it stops at "Not connected", connect again |
 | Saving the Wi-Fi password | **Not working.** Enter it again after each restart |
 | Bluetooth LE | **Not working** |
 | OPTIGA Trust M (HSM page) | **Not working.** The page opens and says "NOT CONNECTED" |
 | BentoClaw page (bare kit) | Layout only, no data |
 | MicroPython | Separate experimental build, not part of these images |
+| BENTO Playground page | Layout only. Programs cannot be sent from BENTO IDE, in MicroPython or C |
 | USB host, over-the-air update | Not included |
 | CapSense, CAN, header UART / PWM / GPIO, storage on RRAM | Builds, not tested on hardware |
 
@@ -82,6 +87,9 @@ for its OpenOCD, connect the KitProg3 USB port, then run:
 firmware/scripts/flash_all.sh          # TESAIoT Dev Kit
 firmware/scripts/flash_all.sh --kit    # bare KIT_PSE84_AI
 ```
+
+If two boards are connected, set `PROBE_SERIAL` to the KitProg3 serial number of
+the one to flash.
 
 The script writes all three images in the required order. If the display stays
 dark, unplug the board and plug it in again.
