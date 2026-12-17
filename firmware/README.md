@@ -95,7 +95,7 @@ The Dev Kit adds its peripherals through **devicetree overlays only** (a Zephyr
 never a board or shield name in C — and pages that dereference carrier hardware
 `depends on` that marker, so a misconfiguration is unrepresentable rather than a
 link error. A twister suite (`tests/tesaiot_shield`) asserts the contract on all
-three cores, with a negative control proving the assert fires when the shield is
+three images, with a negative control proving the assert fires when the shield is
 absent.
 
 **The bare-kit image is byte-identical whether or not the shield exists in the
@@ -272,7 +272,7 @@ relocations between XIP flash and the relocated `.cy_itcm` section).
 | Layer | What runs | Where |
 |---|---|---|
 | Protocol / logic | 3 twister suites | `tests/`, host + target |
-| Shield contract | BUILD_ASSERT tripwires, all three cores, with a negative control | `tests/tesaiot_shield` |
+| Shield contract | BUILD_ASSERT tripwires, all three images, with a negative control | `tests/tesaiot_shield` |
 | UI, end to end | robot opens every menu page, screenshots each | `sim.sh video` / `sim.sh tour` |
 | Every commit | UI tour headless under Xvfb | `.github/workflows/ui-sim.yml` |
 | Every commit | 6 real builds + twister + shield-isolation detector | `.github/workflows/firmware-ci.yml` |
