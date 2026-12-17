@@ -16,7 +16,8 @@
 
 ## What this is
 
-Infineon's PSOC Edge E84 has three Arm cores and drives a 4.3" touch display.
+Infineon's PSOC Edge E84 has two Arm cores (Cortex-M33 with TrustZone, running a
+Secure and a Non-secure image, and Cortex-M55) and drives a 4.3" touch display.
 Zephyr supports the chip but not this display, so this repository adds the missing
 parts: display and touch drivers, a three-image boot, Dev Kit board support and an
 LVGL user interface. It builds with `west` and the Zephyr SDK. No ModusToolbox
