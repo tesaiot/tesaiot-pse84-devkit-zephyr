@@ -20,7 +20,7 @@ as a scrollable page: [`memory-map.html`](memory-map.html).
 
 ---
 
-## 1. The two cores and their three images
+## 1. The two cores and their three images (CM33 Secure, CM33 Non-Secure, CM55)
 
 | Core | Role | Runs from (exec) | SRAM code / data |
 |---|---|---|---|
