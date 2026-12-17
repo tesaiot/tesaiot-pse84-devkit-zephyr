@@ -107,7 +107,7 @@ tree.** That is checked, not asserted — see [byte identity](#byte-identity).
 
 The PSE84 is a dual-core secure SoC. This firmware runs **three** cooperating
 Zephyr images. The CM33 **Secure** image owns the root of trust and *releases*
-the other two cores.
+the other two images: the CM33 Non-Secure image and the CM55 core.
 
 ```mermaid
 flowchart TD
