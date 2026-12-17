@@ -30,8 +30,8 @@ config TESAIOT_IMAGE_CM33_SECURE
 	bool "Build the CM33 secure image (app_cm33_s)"
 	default y
 	help
-	  The secure image releases the other two cores and must be programmed
-	  LAST, from zephyr.signed.hex. Disabling it produces a build that can
-	  never boot the board on its own.
+	  The secure image releases the other two images (CM33 Non-secure and
+	  CM55) and must be programmed LAST, from zephyr.signed.hex. Disabling
+	  it produces a build that can never boot the board on its own.
 
 endmenu
