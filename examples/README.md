@@ -9,3 +9,4 @@ and hardware check.
 - [003 I2C Sensor Self-Test](003_I2C_Sensor_Self_Test/README.md) checks the three onboard I2C sensors.
 - [004 Environment Monitor](004_Environment_Monitor/README.md) reads temperature, humidity, and pressure over UART.
 - [005 IMU Motion Monitor](005_IMU_Motion_Monitor/README.md) reads BMI270 acceleration and angular velocity over UART.
+- [006 Button LED Event](006_Button_LED_Event/README.md) toggles LED0 on an SW1 press and reports the event over UART.
