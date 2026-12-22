@@ -3,6 +3,7 @@
 This standalone CM55 application reports temperature and relative humidity
 from the SHT40 and temperature and pressure from the DPS368. Values use
 millionths of degrees Celsius, percent relative humidity, or kilopascals.
+Each reading also appears with two decimal places and a unit for terminal use.
 
 ## Build and flash
 

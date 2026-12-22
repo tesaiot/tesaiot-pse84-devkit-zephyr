@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,10 +12,17 @@
 static const struct device *const sht40 = DEVICE_DT_GET(DT_ALIAS(ambient_temp0));
 static const struct device *const dps368 = DEVICE_DT_GET(DT_ALIAS(pressure_sensor));
 
-static void print_value(const char *name, const struct sensor_value *value)
+static void print_value(const char *name, const char *label, const char *unit,
+			const struct sensor_value *value)
 {
 	int64_t micro = sensor_value_to_micro(value);
+	int64_t hundredths = (micro < 0 ? -micro : micro) + 5000;
+
+	hundredths /= 10000;
 	printk("OK %s_U=%lld\n", name, micro);
+	printk("%s: %s%lld.%02lld %s\n", label,
+	       micro < 0 && hundredths != 0 ? "-" : "",
+	       hundredths / 100, hundredths % 100, unit);
 }
 
 static void env_read(void)
@@ -30,22 +38,22 @@ static void env_read(void)
 		printk("ERR ENV_READ\n");
 		return;
 	}
-	print_value("SHT40_TEMP_C", &value);
+	print_value("SHT40_TEMP_C", "SHT40 temperature", "C", &value);
 	if (sensor_channel_get(sht40, SENSOR_CHAN_HUMIDITY, &value) < 0) {
 		printk("ERR ENV_READ\n");
 		return;
 	}
-	print_value("SHT40_HUMIDITY_PCT", &value);
+	print_value("SHT40_HUMIDITY_PCT", "SHT40 relative humidity", "% RH", &value);
 	if (sensor_channel_get(dps368, SENSOR_CHAN_AMBIENT_TEMP, &value) < 0) {
 		printk("ERR ENV_READ\n");
 		return;
 	}
-	print_value("DPS368_TEMP_C", &value);
+	print_value("DPS368_TEMP_C", "DPS368 temperature", "C", &value);
 	if (sensor_channel_get(dps368, SENSOR_CHAN_PRESS, &value) < 0) {
 		printk("ERR ENV_READ\n");
 		return;
 	}
-	print_value("DPS368_PRESS_KPA", &value);
+	print_value("DPS368_PRESS_KPA", "DPS368 pressure", "kPa", &value);
 	printk("OK ENV_READ=PASS\n");
 }
 
