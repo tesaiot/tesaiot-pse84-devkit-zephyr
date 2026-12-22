@@ -107,7 +107,7 @@ if(SB_CONFIG_TESAIOT_IMAGE_CM33_NSR)
   list(APPEND tesaiot_flash_order app_cm33_nsr)
 endif()
 
-# --- CM33 secure: protection config + releases the other two cores --------
+# --- CM33 secure: protection config + releases the CM33 NS and CM55 images
 # Programmed LAST and from zephyr.signed.hex. The board's board.cmake already
 # points the openocd runner at the signed hex for the secure target, so the
 # `hex_file` recorded in this domain's runners.yaml is the signed one.

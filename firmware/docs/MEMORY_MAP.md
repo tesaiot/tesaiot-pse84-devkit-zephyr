@@ -1,7 +1,8 @@
 # PSE84 Memory Map — Secure / Non-Secure / Multi-Core
 
-How memory is carved up across the three cores of the KIT_PSE84_AI (PSoC Edge
-E84, CAT1D) in this Zephyr port, and the security aliasing that makes the same
+How memory is carved up across the two cores (CM33 Secure + Non-Secure, CM55)
+and three images of the KIT_PSE84_AI (PSoC Edge E84, CAT1D) in this Zephyr
+port, and the security aliasing that makes the same
 physical memory appear at different addresses. Every number below is extracted
 from the devicetree (authoritative) and cross-checked on silicon over SWD.
 
@@ -19,7 +20,7 @@ as a scrollable page: [`memory-map.html`](memory-map.html).
 
 ---
 
-## 1. The three cores and their images
+## 1. The two cores and their three images (CM33 Secure, CM33 Non-Secure, CM55)
 
 | Core | Role | Runs from (exec) | SRAM code / data |
 |---|---|---|---|

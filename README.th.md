@@ -16,7 +16,7 @@
 
 ## repo นี้คืออะไร
 
-PSOC Edge E84 ของ Infineon มีคอร์ Arm สามคอร์ และขับจอสัมผัส 4.3 นิ้วได้
+PSOC Edge E84 ของ Infineon มีสองคอร์ Arm (Cortex-M33 ที่มี TrustZone รันอิมเมจ Secure และ Non-secure กับ Cortex-M55) และขับจอสัมผัส 4.3 นิ้วได้
 Zephyr รองรับชิปตัวนี้แล้ว แต่ยังไม่รองรับจอ repo นี้จึงเติมส่วนที่ขาด ได้แก่ ไดรเวอร์จอและระบบสัมผัส
 การบูตสาม image การรองรับ Dev Kit และหน้าจอที่สร้างด้วย LVGL
 ใช้ `west` กับ Zephyr SDK ในการ build โดยไม่ต้องสร้างโปรเจกต์ ModusToolbox
