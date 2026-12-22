@@ -1,8 +1,9 @@
 # 006 Button LED Event
 
 This standalone CM55 application uses the board's SW1 input and LED0.
-A button interrupt queues an event for the worker thread, which toggles
-LED0 and reports the press count over UART.
+A button interrupt schedules a work item 50 ms after the most recent edge.
+A stable press toggles LED0 and reports the count. SW1 must settle in the
+released state before another press can be counted.
 
 ## Build and flash
 
