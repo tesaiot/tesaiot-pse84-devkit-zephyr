@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include <bento_ipc/bento_ipc.h>
+#include <bento_ipc/bento_ipc_seed.h>
 #include <bento_ipc/bento_ipc_wifi.h>
 
 /* Layout guards: both cores are little-endian ARM; the packed struct is
@@ -277,6 +278,16 @@ int bento_ipc_wifi_status_decode(const uint8_t *buf, size_t len,
 		out->ssid[out->ssid_len] = '\0';
 	}
 	return ret;
+}
+
+size_t bento_ipc_seed_encode(const struct bento_seed_msg *msg, uint8_t *buf, size_t buf_len)
+{
+	return frame_encode(msg, sizeof(*msg), buf, buf_len);
+}
+
+int bento_ipc_seed_decode(const uint8_t *buf, size_t len, struct bento_seed_msg *out)
+{
+	return frame_decode(buf, len, out, sizeof(*out), BENTO_IPC_SEED_MAGIC);
 }
 
 bool bento_ipc_wifi_scan_accumulate(ipc_wifi_scan_t *accum,

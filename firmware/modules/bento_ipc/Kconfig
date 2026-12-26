@@ -44,6 +44,13 @@ config BENTO_IPC_SHMEM_RESERVE
 	  layout stays symmetric between cores. Must be identical on the
 	  CM33 and CM55 builds.
 
+config BENTO_IPC_SEED
+	bool
+	depends on BENTO_IPC_TRANSPORT_SHMEM
+	help
+	  Random seeds from the CM55 to the CM33 (bento_ipc_seed.h). Also puts a
+	  lock on the send side: with it, more than one thread sends.
+
 module = BENTO_IPC
 module-str = bento_ipc
 source "subsys/logging/Kconfig.template.log_config"

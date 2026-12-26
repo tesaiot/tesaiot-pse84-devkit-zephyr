@@ -1,0 +1,8 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Entropy device of an image that cannot reach the hardware random generator.
+  Its seeds come from the other core over bento_ipc.
+
+compatible: "tesa,ipc-seed"

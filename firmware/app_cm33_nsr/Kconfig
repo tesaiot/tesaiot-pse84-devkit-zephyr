@@ -21,6 +21,7 @@ config BENTO_QWA309_POTS
 	  when the carrier marker is present (i.e. -DSHIELD=tesaiot_base).
 
 rsource "Kconfig.ce_mqtt"
+rsource "Kconfig.seed"
 
 endmenu
 

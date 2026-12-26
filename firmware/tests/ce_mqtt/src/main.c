@@ -6,7 +6,8 @@
  * prints how it ended. run.sh drives it; nothing here prints a password.
  *
  *   zephyr.exe --host=H --port=P --id=D --pass-file=F --ca-file=F \
- *              [--clock=unix-seconds] [--want=N]
+ *              [--clock=unix-seconds] [--want=N] \
+ *              [--trng=broken|zero|stuck]
  */
 #include <stdlib.h>
 #include <string.h>
@@ -20,9 +21,12 @@
 #include <zephyr/sys/clock.h>
 #include <zephyr/sys/printk.h>
 
-#include "ce_mqtt.h"
+#include <bento_ipc/bento_ipc.h>
 
-static char *host, *id, *pass_file, *ca_file;
+#include "ce_mqtt.h"
+#include "cm55_twin.h"
+
+static char *host, *id, *pass_file, *ca_file, *trng;
 static uint32_t port, want = 3;
 static uint64_t unix_s;
 
@@ -40,6 +44,8 @@ static void options(void)
 		  .descript = "unix time; 0 leaves the clock unset" },
 		{ .option = "want", .name = "n", .type = 'u', .dest = &want,
 		  .descript = "confirmed messages that end the run" },
+		{ .option = "trng", .name = "t", .type = 's', .dest = &trng,
+		  .descript = "how the CM55's random generator fails" },
 		ARG_TABLE_ENDMARKER,
 	};
 	native_add_command_line_opts(opts);
@@ -62,6 +68,20 @@ static size_t slurp(const char *path, char *buf, size_t size)
 	return n;
 }
 
+/* The poll loops of app_cm33_nsr/src/main.c and app_cm55/src/net_ipc_rx.c. */
+static void poll_cores(void *a, void *b, void *c)
+{
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+	for (;;) {
+		(void)cm55_ipc_rx_poll(NULL, NULL);
+		(void)bento_ipc_rx_poll(NULL, NULL);
+		k_msleep(10);
+	}
+}
+K_THREAD_DEFINE(poll_tid, 8192, poll_cores, NULL, NULL, NULL, 7, 0, 500);
+
 int main(void)
 {
 	static char ca[8192];
@@ -69,6 +89,11 @@ int main(void)
 	size_t n = slurp(ca_file, ca, sizeof(ca));
 	enum ce_mqtt_state s;
 
+	if (trng != NULL) {
+		twin_trng = (strcmp(trng, "zero") == 0)    ? TWIN_TRNG_ZERO
+			    : (strcmp(trng, "stuck") == 0) ? TWIN_TRNG_STUCK
+							   : TWIN_TRNG_BROKEN;
+	}
 	if (n > 0) {
 		(void)ce_mqtt_set_ca(ca, n + 1);
 	}

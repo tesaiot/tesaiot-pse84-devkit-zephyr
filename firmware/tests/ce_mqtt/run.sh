@@ -17,6 +17,7 @@ echo "not-the-password" > "$T/wrong"
 
 # TLS handshake ended (ECONNABORTED) and nothing was delivered
 refused="waiting to retry, error -103, confirmed 0"
+norandom="no random numbers, TLS refused, error 0, confirmed 0"
 
 # case <name> <expected text> [option overrides...]
 case_() {
@@ -37,6 +38,9 @@ case_() {
 	case_ wrong_password "device id or password refused, error -13, confirmed 0"    --pass-file="$T/wrong" &
 	case_ no_clock       "clock not set, error 0, confirmed 0"                    --clock=0 &
 	case_ no_ca          "no CA certificate, error 0, confirmed 0"                --ca-file=/nonexistent &
+	case_ trng_broken    "$norandom"                       --trng=broken &
+	case_ trng_zero      "$norandom"                       --trng=zero &
+	case_ trng_stuck     "$norandom"                       --trng=stuck &
 	wait
 } | tee "$T/all"
 ! grep -q '^FAIL' "$T/all"

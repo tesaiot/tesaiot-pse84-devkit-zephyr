@@ -2,5 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 rsource "../../app_cm33_nsr/Kconfig.ce_mqtt"
+rsource "../common/cm55_twin/Kconfig"
 
 source "Kconfig.zephyr"

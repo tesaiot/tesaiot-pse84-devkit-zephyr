@@ -407,7 +407,9 @@ Implications for this Zephyr port:
 
 > **Zephyr v4.5.0 update:** Zephyr now has an MXCRYPTO TRNG driver, and the CM55
 > image uses it. The CM33 non-secure image still has no entropy source, so this
-> section still applies there.
+> section still applies there. With `mqtt.conf` that image gets seeds from the
+> CM55 over `bento_ipc` (`firmware/docs/MQTT_TLS.md`). The CM55 TRNG has not been
+> read on a real board yet.
 
 Anyone tempted to close the open item ("no entropy driver on PSE84")
 with a Zephyr `entropy_infineon_pse_mxcrypto_trng.c` driver that calls

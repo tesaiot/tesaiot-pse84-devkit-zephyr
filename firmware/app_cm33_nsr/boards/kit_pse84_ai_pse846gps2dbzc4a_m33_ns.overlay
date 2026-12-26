@@ -13,6 +13,17 @@
  */
 #include <zephyr/dt-bindings/gpio/gpio.h>
 
+/* Used only with CONFIG_BENTO_SEED_ENTROPY (mqtt.conf). */
+/ {
+	chosen {
+		zephyr,entropy = &ipc_seed;
+	};
+
+	ipc_seed: ipc-seed {
+		compatible = "tesa,ipc-seed";
+	};
+};
+
 &peri1_group2_8bit_0 {
 	status = "okay";
 	clock-div = <2>;

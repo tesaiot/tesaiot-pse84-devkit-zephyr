@@ -19,5 +19,6 @@ target_sources_ifdef(CONFIG_BENTO_TRNG_SELFTEST app PRIVATE src/trng_selftest.c)
 # Opt-in (CONFIG_BENTO_NET_IPC_RX): only the 3-image WiFi/BLE system needs it, so
 # the standalone 2-image build stays byte-for-byte unchanged (no active drain).
 target_sources_ifdef(CONFIG_BENTO_NET_IPC_RX app PRIVATE src/net_ipc_rx.c)
+target_sources_ifdef(CONFIG_BENTO_SEED_REPLY app PRIVATE src/seed_reply.c)
 
 add_subdirectory_ifdef(CONFIG_BENTO_NET src/net)

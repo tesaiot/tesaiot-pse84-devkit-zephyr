@@ -26,6 +26,9 @@
 #     (--secure | --nsr | --cm55 select a single image; default = all three)
 #   firmware/scripts/build_tesaiot.sh --sysbuild # one consolidated sysbuild
 #     (combines with --kit; ignores the single-image selectors)
+#   firmware/scripts/build_tesaiot.sh --ce-mqtt /path/to/ca-root.pem
+#     MQTT over TLS to TESAIoT CE, see docs/MQTT_TLS.md (combines with --kit and
+#     the image selectors, not with --sysbuild)
 #
 # Env overrides: WEST_TOP (default ~/zephyr-pse84), FW (auto).
 set -euo pipefail
@@ -41,7 +44,7 @@ SHIELD_ARG="-DSHIELD=tesaiot_base"
 CM55_SHIELD_ARG="-Dapp_cm55_SHIELD=tesaiot_base"
 SB_VARIANT_ARG=""
 TAG=tesa
-DO_S=0; DO_NSR=0; DO_CM55=0; ANY=0; DO_SYSBUILD=0
+DO_S=0; DO_NSR=0; DO_CM55=0; ANY=0; DO_SYSBUILD=0; CE_CA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --kit)      SHIELD_ARG=""; CM55_SHIELD_ARG=""; SB_VARIANT_ARG="-DSB_EXTRA_CONF_FILE=kit.conf"; TAG=kit; shift ;;
@@ -49,11 +52,21 @@ while [ $# -gt 0 ]; do
     --nsr)      DO_NSR=1; ANY=1; shift ;;
     --cm55)     DO_CM55=1; ANY=1; shift ;;
     --sysbuild) DO_SYSBUILD=1; shift ;;
-    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    --ce-mqtt)  CE_CA="${2:?--ce-mqtt needs a ca-root.pem file}"; shift 2 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
 if [ "$ANY" -eq 0 ]; then DO_S=1; DO_NSR=1; DO_CM55=1; fi
+
+NSR_CONF="wifi.conf"; CM55_CONF="touch.conf;nouart.conf"; CE_ARGS=()
+if [ -n "$CE_CA" ]; then
+  [ "$DO_SYSBUILD" -eq 0 ] || { echo "--ce-mqtt does not work with --sysbuild" >&2; exit 2; }
+  CE_CA="$(cd "$(dirname "$CE_CA")" && pwd)/$(basename "$CE_CA")"
+  [ -f "$CE_CA" ] || { echo "no such file: $CE_CA" >&2; exit 2; }
+  NSR_CONF="$NSR_CONF;mqtt.conf"; CM55_CONF="$CM55_CONF;seed.conf"; TAG="$TAG-ce"
+  CE_ARGS=("-DCONFIG_BENTO_CE_CA_FILE=\"$CE_CA\"")
+fi
 
 cd "$WEST_TOP"
 
@@ -85,13 +98,13 @@ fi
 if [ "$DO_NSR" -eq 1 ]; then
   echo "== [nsr] app_cm33_nsr (+wifi.conf) — WiFi radio + base-board control peripherals"
   west build -p always -d "builds/${TAG}-nsr" -b "$BOARD_NS" "$FW/app_cm33_nsr" \
-    -- -DZEPHYR_EXTRA_MODULES="$FW" -DEXTRA_CONF_FILE=wifi.conf ${SHIELD_ARG}
+    -- -DZEPHYR_EXTRA_MODULES="$FW" -DEXTRA_CONF_FILE="$NSR_CONF" ${SHIELD_ARG} ${CE_ARGS[@]+"${CE_ARGS[@]}"}
 fi
 if [ "$DO_CM55" -eq 1 ]; then
   echo "== [cm55] app_cm55 (sysbuild, UART-less) — UI + display-bus peripherals"
   west build -p always -d "builds/${TAG}-m55" -b "$BOARD_M55" --sysbuild "$FW/app_cm55" \
     -- -DZEPHYR_EXTRA_MODULES="$FW" \
-       -DEXTRA_CONF_FILE="touch.conf;nouart.conf" \
+       -DEXTRA_CONF_FILE="$CM55_CONF" \
        -DEXTRA_DTC_OVERLAY_FILE="$FW/app_cm55/nouart.overlay" ${CM55_SHIELD_ARG}
 fi
 

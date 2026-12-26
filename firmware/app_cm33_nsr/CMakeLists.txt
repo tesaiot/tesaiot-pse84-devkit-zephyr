@@ -37,6 +37,8 @@ target_sources_ifdef(CONFIG_FLASH app PRIVATE
   src/wifi_creds.c
 )
 
+target_sources_ifdef(CONFIG_BENTO_SEED_ENTROPY app PRIVATE src/seed_entropy.c)
+
 # MQTT over TLS to TESAIoT CE. The CA file is public and optional at build time.
 if(CONFIG_BENTO_CE_MQTT)
   target_sources(app PRIVATE src/ce_mqtt.c src/ce_mqtt_ca.c)

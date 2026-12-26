@@ -47,6 +47,14 @@ config BENTO_NET_IPC_RX
 	  where CM33-NS runs the radio and pushes status. OFF for the standalone
 	  2-image build (no producer), so that build is unchanged.
 
+config BENTO_SEED_REPLY
+	bool "Send random seeds to the CM33 non-secure image on request"
+	depends on BENTO_NET_IPC_RX && ENTROPY_HAS_DRIVER
+	select BENTO_IPC_SEED
+	help
+	  The CM33 non-secure image cannot reach the TRNG and needs seeds for
+	  TLS. See seed.conf.
+
 # CONFIG_BENTO_TOUCH lives with its driver: drivers/input/ft5406_lvgl/Kconfig
 
 endmenu

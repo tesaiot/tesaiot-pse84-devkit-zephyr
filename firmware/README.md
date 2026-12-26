@@ -271,7 +271,7 @@ relocations between XIP flash and the relocated `.cy_itcm` section).
 
 | Layer | What runs | Where |
 |---|---|---|
-| Protocol / logic | 3 twister suites | `tests/`, host + target |
+| Protocol / logic | 5 twister suites (`ipc_seed`, `ce_mqtt`: native_sim, not in CI yet) | `tests/`, host + target |
 | Shield contract | BUILD_ASSERT tripwires, all three images (CM33 Secure, CM33 Non-secure, CM55), with a negative control | `tests/tesaiot_shield` |
 | UI, end to end | robot opens every menu page, screenshots each | `sim.sh video` / `sim.sh tour` |
 | Every commit | UI tour headless under Xvfb | `.github/workflows/ui-sim.yml` |
@@ -297,13 +297,16 @@ them in a container.
   Note that as it ships the subsystem is garbage-collected out of the image
   (nothing calls `psa_its_*` yet), so the fragment currently adds the RRAM mount
   hazard and no confidentiality. Both facts are stated in the file.
-- **Random numbers.** The CM55 uses the hardware TRNG. The CM33 non-secure
-  image has no entropy driver and falls back to `TEST_RANDOM_GENERATOR`, a timer
-  LCG seeded identically at every boot. Treat nothing it generates as secret. See
-  KNOWHOW §14.
+- **Random numbers.** The CM55 has a driver for the hardware TRNG. **It has not
+  been read on a real board yet.** The CM33 non-secure image has no entropy driver
+  and falls back to `TEST_RANDOM_GENERATOR`, a timer LCG seeded identically at every
+  boot. Treat nothing it generates as secret. See KNOWHOW §14. Built with
+  `mqtt.conf`, it takes seeds from the CM55's TRNG instead, and has no random
+  numbers, and so no TLS, until it gets them.
 
-- **MQTT over TLS** to TESAIoT CE is opt-in on the radio image (`mqtt.conf`). See
-  [`docs/MQTT_TLS.md`](docs/MQTT_TLS.md).
+- **MQTT over TLS** to TESAIoT CE is opt-in (`build_tesaiot.sh --ce-mqtt`). It is
+  tested on native_sim against a test server, **not on a board yet**. See
+  [`docs/MQTT_TLS.md`](docs/MQTT_TLS.md), which starts the board trial with the TRNG.
 
 See [`docs/STORAGE.md`](docs/STORAGE.md) and
 [`docs/UPSTREAM_ISSUES.md`](docs/UPSTREAM_ISSUES.md).

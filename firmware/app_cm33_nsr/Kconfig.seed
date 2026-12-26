@@ -1,0 +1,12 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+config BENTO_SEED_ENTROPY
+	bool "Entropy device seeded by the CM55 over bento_ipc"
+	depends on DT_HAS_TESA_IPC_SEED_ENABLED && ENTROPY_GENERATOR
+	select BENTO_IPC_SEED
+	select ENTROPY_HAS_DRIVER
+	help
+	  The CM33 non-secure image has no random generator of its own. This
+	  device asks the CM55 for seeds from its hardware TRNG and returns an
+	  error until it has them. The CM55 image must be built with seed.conf.

@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/ {
+	chosen {
+		zephyr,entropy = &ipc_seed;
+	};
+
+	ipc_seed: ipc-seed {
+		compatible = "tesa,ipc-seed";
+	};
+
+	twin_trng: twin-trng {
+	};
+
+	/* Same addresses as kit_pse84_ai_memory_map.dtsi. */
+	m33_allocatable_shared: window@240fe000 {
+		reg = <0x240fe000 0x1000>;
+	};
+
+	m55_allocatable_shared: window@240ff000 {
+		reg = <0x240ff000 0x1000>;
+	};
+};

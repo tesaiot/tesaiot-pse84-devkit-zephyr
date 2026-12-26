@@ -1,7 +1,7 @@
 # Copyright (c) 2025-2026 Wiroon Sriborrirux
 # SPDX-License-Identifier: Apache-2.0
 
-# Built by CI. Running it needs a CE server: see run.sh.
+# Build only: running it needs a CE test server, see run.sh.
 common:
   build_only: true
   tags:

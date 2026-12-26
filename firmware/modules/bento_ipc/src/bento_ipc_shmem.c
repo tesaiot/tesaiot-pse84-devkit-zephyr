@@ -29,6 +29,15 @@
 
 #include <bento_ipc/bento_ipc.h>
 #include <bento_ipc/bento_ipc_wifi.h>
+#ifdef CONFIG_BENTO_IPC_SEED
+#include <bento_ipc/bento_ipc_seed.h>
+#include <bento_ipc/bento_seed_rng.h>
+#endif
+
+#ifdef CONFIG_ARCH_POSIX /* tests: both cores in one process */
+#include <zephyr/sys/barrier.h>
+#define __DMB() barrier_dmem_fence_full()
+#endif
 
 LOG_MODULE_REGISTER(bento_ipc, CONFIG_BENTO_IPC_LOG_LEVEL);
 
@@ -82,6 +91,10 @@ BUILD_ASSERT(BENTO_IPC_WIFI_SCAN_WIRE_SIZE <= BENTO_SLOT_SIZE,
 	     "wifi scan chunk must fit the existing ring slot");
 BUILD_ASSERT(BENTO_IPC_WIFI_STAT_WIRE_SIZE <= BENTO_SLOT_SIZE,
 	     "wifi status msg must fit the existing ring slot");
+#ifdef CONFIG_BENTO_IPC_SEED
+BUILD_ASSERT(BENTO_IPC_SEED_WIRE_SIZE <= BENTO_SLOT_SIZE,
+	     "seed msg must fit the existing ring slot");
+#endif
 
 #if DT_NODE_EXISTS(DT_NODELABEL(m33_allocatable_shared)) && \
 	DT_NODE_EXISTS(DT_NODELABEL(m55_allocatable_shared))
@@ -133,6 +146,28 @@ static void                      *wifi_scan_cb_user;
 static bento_ipc_wifi_status_cb_t wifi_status_cb;
 static void                      *wifi_status_cb_user;
 
+#ifdef CONFIG_BENTO_IPC_SEED
+static bento_ipc_seed_cb_t seed_cb;
+
+void bento_ipc_set_seed_cb(bento_ipc_seed_cb_t cb)
+{
+	seed_cb = cb;
+}
+#endif
+
+/*
+ * The ring has one writer: this core. Without seeds that is one thread on the
+ * CM55; the seed messages add a second one, so senders take turns.
+ */
+#ifdef CONFIG_BENTO_IPC_SEED
+static K_MUTEX_DEFINE(tx_mutex);
+#define TX_LOCK()   k_mutex_lock(&tx_mutex, K_FOREVER)
+#define TX_UNLOCK() k_mutex_unlock(&tx_mutex)
+#else
+#define TX_LOCK()
+#define TX_UNLOCK()
+#endif
+
 void bento_ipc_set_net_cb(bento_ipc_net_cb_t cb, void *user)
 {
 	net_cb = cb;
@@ -169,12 +204,12 @@ void bento_ipc_get_stats(struct bento_ipc_stats *out)
 
 static inline struct bento_ring_hdr *tx_hdr(void)
 {
-	return (struct bento_ring_hdr *)TX_BASE;
+	return (struct bento_ring_hdr *)(uintptr_t)TX_BASE;
 }
 
 static inline struct bento_ring_hdr *rx_hdr(void)
 {
-	return (struct bento_ring_hdr *)RX_BASE;
+	return (struct bento_ring_hdr *)(uintptr_t)RX_BASE;
 }
 
 static inline uint8_t *ring_slot(struct bento_ring_hdr *h, uint32_t idx)
@@ -279,6 +314,8 @@ int bento_ipc_tx_snapshot(struct bento_status_msg *msg)
 
 	struct bento_ring_hdr *h = tx_hdr();
 
+	TX_LOCK();
+
 	/* reader may have advanced tail; head is ours and stays cached */
 	hdr_invd_tail_line(h);
 
@@ -287,6 +324,7 @@ int bento_ipc_tx_snapshot(struct bento_status_msg *msg)
 
 	if (next == h->tail) {
 		stats.tx_dropped++;
+		TX_UNLOCK();
 		return -ENOSPC;
 	}
 
@@ -297,6 +335,7 @@ int bento_ipc_tx_snapshot(struct bento_status_msg *msg)
 	uint8_t *slot = ring_slot(h, head);
 
 	if (bento_ipc_encode(msg, slot, BENTO_SLOT_SIZE) == 0) {
+		TX_UNLOCK();
 		return -EINVAL;
 	}
 	cache_flush(slot, BENTO_SLOT_SIZE);
@@ -307,6 +346,7 @@ int bento_ipc_tx_snapshot(struct bento_status_msg *msg)
 	hdr_flush_head_line(h);
 
 	stats.tx_ok++;
+	TX_UNLOCK();
 	return 0;
 }
 
@@ -322,6 +362,8 @@ int bento_ipc_send_net_event(const char *json)
 
 	struct bento_ring_hdr *h = tx_hdr();
 
+	TX_LOCK();
+
 	hdr_invd_tail_line(h);
 
 	uint32_t head = h->head;
@@ -329,6 +371,7 @@ int bento_ipc_send_net_event(const char *json)
 
 	if (next == h->tail) {
 		stats.tx_dropped++;
+		TX_UNLOCK();
 		return -ENOSPC;
 	}
 
@@ -348,6 +391,7 @@ int bento_ipc_send_net_event(const char *json)
 	uint8_t *slot = ring_slot(h, head);
 
 	if (bento_ipc_net_encode(&msg, slot, BENTO_SLOT_SIZE) == 0) {
+		TX_UNLOCK();
 		return -EINVAL;
 	}
 	cache_flush(slot, BENTO_SLOT_SIZE);
@@ -358,6 +402,7 @@ int bento_ipc_send_net_event(const char *json)
 	hdr_flush_head_line(h);
 
 	stats.tx_ok++;
+	TX_UNLOCK();
 	return 0;
 }
 
@@ -371,6 +416,8 @@ static int tx_push_wire(const uint8_t *wire, size_t wire_len)
 {
 	struct bento_ring_hdr *h = tx_hdr();
 
+	TX_LOCK();
+
 	hdr_invd_tail_line(h);
 
 	uint32_t head = h->head;
@@ -378,6 +425,7 @@ static int tx_push_wire(const uint8_t *wire, size_t wire_len)
 
 	if (next == h->tail) {
 		stats.tx_dropped++;
+		TX_UNLOCK();
 		return -ENOSPC;
 	}
 
@@ -391,6 +439,7 @@ static int tx_push_wire(const uint8_t *wire, size_t wire_len)
 	hdr_flush_head_line(h);
 
 	stats.tx_ok++;
+	TX_UNLOCK();
 	return 0;
 }
 
@@ -550,6 +599,39 @@ int bento_ipc_send_wifi_status(const struct bento_wifi_status_msg *st)
 	return tx_push_wire(wire, BENTO_IPC_WIFI_STAT_WIRE_SIZE);
 }
 
+#ifdef CONFIG_BENTO_IPC_SEED
+int bento_ipc_send_seed(uint32_t kind, uint32_t nonce, const uint8_t *seed)
+{
+	if (!initialized) {
+		int ret = bento_ipc_init();
+
+		if (ret != 0) {
+			return ret;
+		}
+	}
+
+	struct bento_seed_msg msg = {
+		.magic = BENTO_IPC_SEED_MAGIC,
+		.ver = BENTO_IPC_VERSION,
+		.seq = ++tx_seq,
+		.nonce = nonce,
+		.kind = kind,
+	};
+	uint8_t wire[BENTO_IPC_SEED_WIRE_SIZE];
+
+	if (seed != NULL) {
+		memcpy(msg.seed, seed, sizeof(msg.seed));
+	}
+	(void)bento_ipc_seed_encode(&msg, wire, sizeof(wire));
+
+	int ret = tx_push_wire(wire, sizeof(wire));
+
+	bento_seed_wipe(&msg, sizeof(msg));
+	bento_seed_wipe(wire, sizeof(wire));
+	return ret;
+}
+#endif
+
 int bento_ipc_rx_poll(bento_ipc_rx_cb_t cb, void *user)
 {
 	struct bento_ring_hdr *h = rx_hdr();
@@ -638,6 +720,25 @@ int bento_ipc_rx_poll(bento_ipc_rx_cb_t cb, void *user)
 			} else {
 				stats.rx_crc_err++;
 			}
+#ifdef CONFIG_BENTO_IPC_SEED
+		} else if (slot_magic == BENTO_IPC_SEED_MAGIC) {
+			struct bento_seed_msg dmsg;
+
+			if (bento_ipc_seed_decode(slot, BENTO_IPC_SEED_WIRE_SIZE,
+						  &dmsg) == 0) {
+				stats.rx_ok++;
+				if (seed_cb != NULL) {
+					seed_cb(&dmsg);
+				}
+				delivered++;
+			} else {
+				stats.rx_crc_err++;
+			}
+			/* A seed is used once: leave no copy in the ring. */
+			bento_seed_wipe(&dmsg, sizeof(dmsg));
+			bento_seed_wipe(slot, BENTO_IPC_SEED_WIRE_SIZE);
+			cache_flush(slot, h->slot_size);
+#endif
 		} else {
 			struct bento_status_msg msg;
 
@@ -725,6 +826,16 @@ int bento_ipc_rx_poll(bento_ipc_rx_cb_t cb, void *user)
 	ARG_UNUSED(user);
 	return -ENODEV;
 }
+
+#ifdef CONFIG_BENTO_IPC_SEED
+int bento_ipc_send_seed(uint32_t kind, uint32_t nonce, const uint8_t *seed)
+{
+	ARG_UNUSED(kind);
+	ARG_UNUSED(nonce);
+	ARG_UNUSED(seed);
+	return -ENODEV;
+}
+#endif
 
 #endif /* BENTO_IPC_HAVE_SHMEM */
 
