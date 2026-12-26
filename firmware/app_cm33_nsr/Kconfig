@@ -20,6 +20,8 @@ config BENTO_QWA309_POTS
 	  then only reads the free-running result registers. Selected automatically
 	  when the carrier marker is present (i.e. -DSHIELD=tesaiot_base).
 
+rsource "Kconfig.ce_mqtt"
+
 endmenu
 
 source "Kconfig.zephyr"

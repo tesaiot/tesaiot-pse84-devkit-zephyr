@@ -302,6 +302,9 @@ them in a container.
   LCG seeded identically at every boot. Treat nothing it generates as secret. See
   KNOWHOW §14.
 
+- **MQTT over TLS** to TESAIoT CE is opt-in on the radio image (`mqtt.conf`). See
+  [`docs/MQTT_TLS.md`](docs/MQTT_TLS.md).
+
 See [`docs/STORAGE.md`](docs/STORAGE.md) and
 [`docs/UPSTREAM_ISSUES.md`](docs/UPSTREAM_ISSUES.md).
 

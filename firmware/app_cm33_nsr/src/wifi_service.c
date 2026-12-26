@@ -47,6 +47,11 @@
 #if defined(CONFIG_FLASH)
 #include "wifi_creds.h"
 #endif
+#ifdef CONFIG_BENTO_CE_MQTT
+#include <time.h>
+#include <zephyr/sys/clock.h>
+#include "ce_mqtt.h"
+#endif
 
 LOG_MODULE_REGISTER(bento_nsr_wifi, LOG_LEVEL_INF);
 
@@ -422,6 +427,9 @@ static void on_disconnect(void)
 {
 	g_ip_valid = false;
 	g_ip_str[0] = '\0';
+#ifdef CONFIG_BENTO_CE_MQTT
+	ce_mqtt_net_set(false);
+#endif
 
 	/* Suppress the status while the robust-connect loop is churning (it issues
 	 * an intentional disconnect between attempts); the worker owns the final
@@ -502,6 +510,10 @@ static void ipv4_mgmt_handler(struct net_mgmt_event_callback *cb,
 	/* 2) publish link status with the bound address */
 	wifi_ipc_send_ip(WIFI_IPC_ST_CONNECTED, g_conn_ssid, g_ip, g_gw);
 
+#ifdef CONFIG_BENTO_CE_MQTT
+	ce_mqtt_net_set(true);
+#endif
+
 	/* 3) fetch wall-clock time off the workqueue and broadcast it */
 	k_work_submit(&ntp_work);
 }
@@ -509,6 +521,15 @@ static void ipv4_mgmt_handler(struct net_mgmt_event_callback *cb,
 /* --------------------------------------------------------------------------
  * NTP -> TIME feed.
  * ------------------------------------------------------------------------ */
+#ifdef CONFIG_BENTO_CE_MQTT
+static void ntp_retry_fn(struct k_work *work)
+{
+	ARG_UNUSED(work);
+	k_work_submit(&ntp_work);
+}
+static K_WORK_DELAYABLE_DEFINE(ntp_retry_work, ntp_retry_fn);
+#endif
+
 static void ntp_work_fn(struct k_work *work)
 {
 	ARG_UNUSED(work);
@@ -518,11 +539,27 @@ static void ntp_work_fn(struct k_work *work)
 
 	if (bento_nsr_ntp_fetch(&epoch_ms, &tz) != 0) {
 		LOG_WRN("NTP fetch failed; top-bar clock stays hidden");
+#ifdef CONFIG_BENTO_CE_MQTT
+		/* MQTT waits for the clock, so ask again while the link is up. */
+		if (g_ip_valid) {
+			k_work_schedule(&ntp_retry_work, K_SECONDS(30));
+		}
+#endif
 		return;
 	}
 
 	wifi_ipc_send_time(WIFI_IPC_ST_CONNECTED, g_conn_ssid,
 			   g_ip_valid ? 1 : 0, g_ip, g_gw, tz, epoch_ms);
+
+#ifdef CONFIG_BENTO_CE_MQTT
+	/* TLS reads certificate dates against this clock. */
+	struct timespec now = {
+		.tv_sec = (time_t)(epoch_ms / 1000ULL),
+		.tv_nsec = (long)(epoch_ms % 1000ULL) * 1000000L,
+	};
+
+	(void)sys_clock_settime(SYS_CLOCK_REALTIME, &now);
+#endif
 
 	/* Re-announce net.ready now carrying a valid epoch. */
 	emit_net_ready((int64_t)(epoch_ms / 1000ULL));

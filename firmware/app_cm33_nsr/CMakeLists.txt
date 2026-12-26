@@ -36,3 +36,20 @@ target_sources_ifdef(CONFIG_BENTO_IPC app PRIVATE
 target_sources_ifdef(CONFIG_FLASH app PRIVATE
   src/wifi_creds.c
 )
+
+# MQTT over TLS to TESAIoT CE. The CA file is public and optional at build time.
+if(CONFIG_BENTO_CE_MQTT)
+  target_sources(app PRIVATE src/ce_mqtt.c src/ce_mqtt_ca.c)
+  target_sources_ifdef(CONFIG_SHELL app PRIVATE src/ce_mqtt_shell.c)
+  if(NOT CONFIG_BENTO_CE_CA_FILE STREQUAL "")
+    get_filename_component(ce_ca "${CONFIG_BENTO_CE_CA_FILE}" ABSOLUTE
+      BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+    if(NOT EXISTS "${ce_ca}")
+      message(FATAL_ERROR "CONFIG_BENTO_CE_CA_FILE: ${ce_ca} does not exist")
+    endif()
+    generate_inc_file_for_target(app "${ce_ca}"
+      ${ZEPHYR_BINARY_DIR}/include/generated/ce_ca.inc)
+    set_source_files_properties(src/ce_mqtt_ca.c PROPERTIES
+      COMPILE_DEFINITIONS CE_HAVE_CA)
+  endif()
+endif()

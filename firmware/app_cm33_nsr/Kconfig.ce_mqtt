@@ -1,0 +1,31 @@
+# Copyright (c) 2025-2026 Wiroon Sriborrirux
+# SPDX-License-Identifier: Apache-2.0
+
+config BENTO_CE_MQTT
+	bool "MQTT over TLS to TESAIoT Community Edition"
+	depends on MQTT_LIB_TLS && MBEDTLS_HAVE_TIME_DATE
+	depends on MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG
+	help
+	  Publishes telemetry to a TESAIoT CE server on port 8884. The server
+	  certificate (issuer, name and dates) is always checked. The device
+	  id and password are entered at run time and kept in RAM only.
+
+if BENTO_CE_MQTT
+
+config BENTO_CE_CA_FILE
+	string "Server root certificate (PEM file)"
+	default ""
+	help
+	  Path of the server's public root certificate, absolute or relative
+	  to the application. Left empty, the image never connects.
+
+config BENTO_CE_MQTT_INTERVAL_SEC
+	int "Seconds between telemetry messages"
+	default 30
+	range 1 3600
+
+config BENTO_CE_MQTT_STACK_SIZE
+	int "Stack of the MQTT thread, which also runs the TLS handshake"
+	default 8192
+
+endif # BENTO_CE_MQTT
