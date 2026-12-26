@@ -7,7 +7,10 @@
  *
  *   zephyr.exe --host=H --port=P --id=D --pass-file=F --ca-file=F \
  *              [--clock=unix-seconds] [--want=N] \
- *              [--trng=broken|zero|stuck]
+ *              [--trng=broken|zero|stuck] [--run=seconds [--flap=N]]
+ *
+ * With --run it stays up for that long and prints each change of state;
+ * --flap takes the link down for 5 s, N times, every 20 s.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -27,7 +30,7 @@
 #include "cm55_twin.h"
 
 static char *host, *id, *pass_file, *ca_file, *trng;
-static uint32_t port, want = 3;
+static uint32_t port, want = 3, run_s, flap;
 static uint64_t unix_s;
 
 static void options(void)
@@ -44,6 +47,10 @@ static void options(void)
 		  .descript = "unix time; 0 leaves the clock unset" },
 		{ .option = "want", .name = "n", .type = 'u', .dest = &want,
 		  .descript = "confirmed messages that end the run" },
+		{ .option = "run", .name = "s", .type = 'u', .dest = &run_s,
+		  .descript = "stay up for this many seconds" },
+		{ .option = "flap", .name = "n", .type = 'u', .dest = &flap,
+		  .descript = "with --run: link losses" },
 		{ .option = "trng", .name = "t", .type = 's', .dest = &trng,
 		  .descript = "how the CM55's random generator fails" },
 		ARG_TABLE_ENDMARKER,
@@ -82,6 +89,41 @@ static void poll_cores(void *a, void *b, void *c)
 }
 K_THREAD_DEFINE(poll_tid, 8192, poll_cores, NULL, NULL, NULL, 7, 0, 500);
 
+/* args of an unset option hold UINT32_MAX */
+static uint32_t opt(uint32_t v)
+{
+	return (v == UINT32_MAX) ? 0 : v;
+}
+
+static void stay_up(void)
+{
+	enum ce_mqtt_state last = CE_MQTT_NO_LOGIN;
+	uint32_t sessions = 0;
+	bool up = true;
+
+	for (uint32_t t = 0; t < run_s * 10; t++) { /* 0.1 s steps */
+		enum ce_mqtt_state s = ce_mqtt_state_get();
+		uint32_t in_cycle = t % 200;
+		bool want_up = !(t / 200 < opt(flap) && in_cycle >= 150);
+
+		if (want_up != up) {
+			up = want_up;
+			printk("t=%u link %s\n", t / 10, up ? "up" : "down");
+			ce_mqtt_net_set(up);
+		}
+		if (s != last) {
+			last = s;
+			sessions += (s == CE_MQTT_CONNECTED);
+			printk("t=%u %s, error %d, confirmed %u\n", t / 10,
+			       ce_mqtt_state_str(s), ce_mqtt_last_error(), ce_mqtt_acked());
+		}
+		k_msleep(100);
+	}
+	printk("RESULT %s, sessions %u, confirmed %u\n", ce_mqtt_state_str(last), sessions,
+	       ce_mqtt_acked());
+	nsi_exit(0);
+}
+
 int main(void)
 {
 	static char ca[8192];
@@ -111,6 +153,10 @@ int main(void)
 		nsi_exit(2);
 	}
 	ce_mqtt_net_set(true);
+
+	if (opt(run_s) != 0) {
+		stay_up();
+	}
 
 	/* The first settled state decides; a blocked one must also stay put. */
 	for (int i = 0; i < 300; i++) {

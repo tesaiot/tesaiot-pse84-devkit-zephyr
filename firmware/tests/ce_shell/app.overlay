@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2025-2026 Wiroon Sriborrirux
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/ {
+	chosen {
+		zephyr,shell-uart = &shell_uart;
+	};
+
+	shell_uart: shell-uart {
+		compatible = "zephyr,uart-emul";
+		status = "okay";
+		current-speed = <0>;
+		rx-fifo-size = <2048>;
+		tx-fifo-size = <16384>;
+	};
+};

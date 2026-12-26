@@ -263,6 +263,9 @@ jobs:
           echo "ZEPHYR_SDK_INSTALL_DIR=$HOME/zephyr-sdk" >> "$GITHUB_ENV"
           echo "ZEPHYR_BASE=$WEST_TOP/zephyr" >> "$GITHUB_ENV"
 
+      # native_sim runs the suites that need a kernel (ipc_seed, ce_shell) and
+      # builds ce_mqtt, which needs a CE server to run.
+      #
       # unit_testing compiles with the host toolchain (and -m32 on Linux, hence
       # gcc-multilib above) — the same platform firmware/tests/docker uses to
       # work around macOS, which is why these suites need no cross compiler.
@@ -273,6 +276,7 @@ jobs:
           cd "$WEST_TOP"
           python3 zephyr/scripts/twister \
             -p unit_testing \
+            -p native_sim/native/64 \
             -T "$GITHUB_WORKSPACE/firmware/tests" \
             -O "$RUNNER_TEMP/twister-unit" \
             --inline-logs

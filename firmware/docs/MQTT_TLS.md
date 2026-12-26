@@ -71,6 +71,15 @@ message.
 `tests/ipc_seed` checks the seed rules. Both tests compile the real ring and
 CM55 code; only the TRNG is a stand-in.
 
+`tests/ce_mqtt/run_long.sh` keeps a session open on Zephyr's own IP stack (TAP)
+and can break the path in between. A lost session comes back by itself; the
+pause between attempts grows from 5 to 60 seconds, so it can take a minute after
+the server or network is back.
+
+`tests/ce_shell` types the login into the real shell over an emulated UART and
+checks that neither the screen nor the history shows the password, also when the
+command and the password are pasted together.
+
 ## Trying it on a board
 
 None of this has run on a board. Go in this order and stop at the first step that

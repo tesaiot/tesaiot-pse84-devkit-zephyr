@@ -271,7 +271,7 @@ relocations between XIP flash and the relocated `.cy_itcm` section).
 
 | Layer | What runs | Where |
 |---|---|---|
-| Protocol / logic | 5 twister suites (`ipc_seed`, `ce_mqtt`: native_sim, not in CI yet) | `tests/`, host + target |
+| Protocol / logic | 6 twister suites; `ce_mqtt` is only built in CI, it needs a CE server | `tests/`, host + target |
 | Shield contract | BUILD_ASSERT tripwires, all three images (CM33 Secure, CM33 Non-secure, CM55), with a negative control | `tests/tesaiot_shield` |
 | UI, end to end | robot opens every menu page, screenshots each | `sim.sh video` / `sim.sh tour` |
 | Every commit | UI tour headless under Xvfb | `.github/workflows/ui-sim.yml` |
