@@ -6,12 +6,14 @@
 #
 # The order is fixed: CM55, then the CM33 non-secure image, then the signed CM33
 # secure image, which starts the other two. Flashing only one image leaves the
-# set out of step and the display dark.
+# set out of step and the display dark. Each image is read back and compared; the
+# script stops with FLASH FAILED when one was not written.
 #
 # Usage: flash_all.sh [--kit]     (--kit = bare KIT_PSE84_AI)
 # Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, PROBE_SERIAL (the
 # KitProg3 serial number; required when two boards are connected), and OOCD, the
 # directory of Infineon's OpenOCD (the one in the Zephyr SDK has no KitProg3).
+# QSPI_FLASHLOADER: see flash_lib.sh.
 set -euo pipefail
 
 WEST_TOP="${WEST_TOP:-$HOME/zephyr-pse84}"
@@ -19,7 +21,7 @@ TAG=tesa
 case "${1:-}" in
     "") ;;
     --kit) TAG=kit ;;
-    -h|--help) sed -n '5,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '5,16p' "$0"; exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
 esac
 BUILD="${BUILD:-$WEST_TOP/builds/${TAG}-all}"
@@ -47,6 +49,7 @@ if [ -z "${PROBE_SERIAL:-}" ]; then
     fi
 fi
 
+source "$(dirname "${BASH_SOURCE[0]}")/flash_lib.sh"
 SUP="$WEST_TOP/zephyr/boards/infineon/kit_pse84_ai/support"
 IMAGES=(app_cm55/zephyr/zephyr.hex
         app_cm33_nsr/zephyr/zephyr.hex
@@ -57,10 +60,6 @@ for i in "${IMAGES[@]}"; do
 done
 for i in "${IMAGES[@]}"; do
     echo "== flashing $i"
-    "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" \
-        ${PROBE_SERIAL:+-c "set _ZEPHYR_BOARD_SERIAL $PROBE_SERIAL"} \
-        -f "$SUP/openocd.cfg" \
-        -c init -c "reset init" -c "flash write_image erase {$BUILD/$i}" \
-        -c "reset run" -c shutdown
+    flash_hex "$BUILD/$i"
 done
-echo "== Done. If the display stays dark, unplug the board and plug it in again."
+echo "== Done, all three images written and verified. If the display stays dark, unplug the board and plug it in again."

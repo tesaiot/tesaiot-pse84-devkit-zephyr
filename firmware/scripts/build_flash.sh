@@ -31,6 +31,7 @@ OOCD="${OOCD:-/Applications/ModusToolboxProgtools-1.6/openocd}"
 ZEPHYR="${ZEPHYR:-$WEST_TOP/zephyr}"
 SUP="$ZEPHYR/boards/infineon/kit_pse84_ai/support"
 FW_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$FW_ROOT/scripts/flash_lib.sh"
 
 CM55_DIR="$WEST_TOP/builds/cm55-sensor"
 SECURE_DIR="$WEST_TOP/builds/cm33s-refactor"
@@ -72,10 +73,7 @@ assert_not_stale() {
 
 flash_image() {  # $1 = hex path, $2 = label
     echo "== Flashing $2: $1"
-    "$OCD_BIN" -s "$OOCD/scripts" -s "$SUP" -f "$SUP/openocd.cfg" \
-        -c "init" -c "reset init" \
-        -c "flash write_image erase $1" \
-        -c "reset run" -c "shutdown" 2>&1 | grep -iE "wrote|error|fail" || true
+    flash_hex "$1"
 }
 
 # ---- CM55 experience core (app_cm55) ------------------------------------------
