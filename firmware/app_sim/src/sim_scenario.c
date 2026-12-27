@@ -485,6 +485,10 @@ static void scenario_thread(void *a, void *b, void *c)
 		}
 		fire(&tl[i]);
 	}
+
+	/* sim.sh video waits for this line. */
+	printf("sim_scenario: done\n");
+	fflush(stdout);
 }
 
 K_THREAD_STACK_DEFINE(sim_scn_stack, 8192);
