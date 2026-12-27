@@ -18,6 +18,7 @@
 #include <bento_ipc/bento_seed_rng.h>
 
 #include "cm55_twin.h"
+#include "seed_entropy.h"
 
 /* Both cores poll for a while, long enough for several requests. */
 static void run_cores(void)
@@ -50,6 +51,28 @@ static void expect_nothing(const char *when)
 	zassert_not_equal(sys_csrand_get(b, sizeof(b)), 0, "%s", when);
 }
 
+static struct seed_entropy_check seen;
+static int check_rc;
+
+static void check_thread(void *a, void *b, void *c)
+{
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+	check_rc = seed_entropy_check(&seen);
+}
+static K_THREAD_STACK_DEFINE(check_stack, 8192);
+
+static void check(void)
+{
+	static struct k_thread t;
+
+	k_thread_create(&t, check_stack, K_THREAD_STACK_SIZEOF(check_stack), check_thread, NULL,
+			NULL, NULL, 5, 0, K_NO_WAIT);
+	run_cores();
+	zassert_ok(k_thread_join(&t, K_SECONDS(5)));
+}
+
 ZTEST(ipc_seed, test_only_real_seeds_open_the_device)
 {
 	const struct device *dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_entropy));
@@ -61,14 +84,23 @@ ZTEST(ipc_seed, test_only_real_seeds_open_the_device)
 	twin_trng = TWIN_TRNG_BROKEN;
 	run_cores();
 	expect_nothing("the TRNG read fails");
+	check();
+	zassert_equal(check_rc, -EIO);
+	zassert_equal(seen.answered, 0);
 
 	twin_trng = TWIN_TRNG_ZERO;
 	run_cores();
 	expect_nothing("all-zero seeds");
+	check();
+	zassert_equal(check_rc, -EIO);
+	zassert_equal(seen.dead, SEED_CHECK_BLOCKS);
 
 	twin_trng = TWIN_TRNG_STUCK;
 	run_cores();
 	expect_nothing("the same seed again and again");
+	check();
+	zassert_equal(check_rc, -EIO);
+	zassert_equal(seen.repeated, SEED_CHECK_BLOCKS - 1);
 
 	for (uint32_t n = 0; n < 3; n++) { /* answers that nobody asked for */
 		uint8_t seed[BENTO_SEED_LEN];
@@ -88,6 +120,17 @@ ZTEST(ipc_seed, test_only_real_seeds_open_the_device)
 	zassert_true(memcmp(a, b, sizeof(a)) != 0);
 	zassert_true(memcmp(a, a + 32, 32) != 0);
 	zassert_false(in_windows(twin_trng_last), "the seed is still in shared memory");
+
+	check();
+	uint32_t mark = seen.mark;
+
+	zassert_ok(check_rc);
+	zassert_equal(seen.answered, SEED_CHECK_BLOCKS);
+	zassert_false(in_windows(twin_trng_last), "a test block is still in shared memory");
+	check();
+	zassert_ok(check_rc);
+	zassert_not_equal(mark, seen.mark);
+	zassert_ok(entropy_get_entropy(dev, a, sizeof(a)), "the device goes on");
 
 	bento_ipc_get_stats(&s);
 	zassert_equal(s.rx_crc_err, 0);

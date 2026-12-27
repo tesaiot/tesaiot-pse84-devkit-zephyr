@@ -31,7 +31,10 @@ enum ce_mqtt_state {
 	CE_MQTT_AUTH_REFUSED, /* stops until the next login                    */
 };
 
-/* PEM text including its terminating NUL. The buffer must stay valid. */
+/*
+ * PEM text including its terminating NUL. The buffer must stay valid and
+ * unchanged. NULL takes the certificate away. -EBUSY while a login is set.
+ */
 int ce_mqtt_set_ca(const char *pem, size_t len);
 
 /* Returns 0, or -EINVAL when a field is empty or too long. port 0 = 8884. */

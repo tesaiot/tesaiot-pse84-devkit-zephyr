@@ -10,6 +10,7 @@
 #define DT_DRV_COMPAT tesa_ipc_seed
 
 #include <errno.h>
+#include <string.h>
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/entropy.h>
@@ -21,6 +22,8 @@
 #include <bento_ipc/bento_ipc_seed.h>
 #include <bento_ipc/bento_seed_rng.h>
 
+#include "seed_entropy.h"
+
 LOG_MODULE_REGISTER(seed_entropy, LOG_LEVEL_INF);
 
 #define ASK_AGAIN K_SECONDS(1)
@@ -28,6 +31,11 @@ LOG_MODULE_REGISTER(seed_entropy, LOG_LEVEL_INF);
 static struct bento_seed_rng rng;
 static struct k_spinlock lock; /* rng and nonce; callers may be in an ISR */
 static uint32_t nonce;         /* of the open request, 0 = none open */
+
+/* The board check: its own request number and place, away from rng. */
+static uint32_t test_nonce;
+static uint8_t test_block[BENTO_SEED_LEN];
+static K_SEM_DEFINE(test_came, 0, 1);
 
 static void ask(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(ask_work, ask);
@@ -41,21 +49,27 @@ static bool ready(void)
 	return r;
 }
 
+/* Not secret, only different from the requests before it. */
+static uint32_t new_nonce(void)
+{
+	static atomic_t count;
+	uint32_t n = k_cycle_get_32() + (uint32_t)atomic_inc(&count) + 1U;
+
+	return (n != 0) ? n : 1;
+}
+
 static void ask(struct k_work *work)
 {
-	static uint32_t count;
 
 	ARG_UNUSED(work);
 	if (ready()) {
 		return;
 	}
 
-	/* Not secret, only different from the requests before it. */
-	uint32_t n = k_cycle_get_32() + ++count;
+	uint32_t n = new_nonce();
 	k_spinlock_key_t k = k_spin_lock(&lock);
 
-	nonce = (n != 0) ? n : 1;
-	n = nonce;
+	nonce = n;
 	k_spin_unlock(&lock, k);
 
 	(void)bento_ipc_send_seed(BENTO_SEED_REQUEST, n, NULL);
@@ -65,6 +79,15 @@ static void ask(struct k_work *work)
 static void on_seed(const struct bento_seed_msg *msg)
 {
 	k_spinlock_key_t k = k_spin_lock(&lock);
+
+	if (msg->kind == BENTO_SEED_REPLY && test_nonce != 0 && msg->nonce == test_nonce) {
+		test_nonce = 0;
+		memcpy(test_block, msg->seed, sizeof(test_block));
+		k_spin_unlock(&lock, k);
+		k_sem_give(&test_came);
+		return;
+	}
+
 	bool wanted = msg->kind == BENTO_SEED_REPLY && nonce != 0 && msg->nonce == nonce;
 	int rc = wanted ? bento_seed_rng_add(&rng, msg->seed) : 0;
 	bool done = bento_seed_rng_ready(&rng);
@@ -85,6 +108,58 @@ static void on_seed(const struct bento_seed_msg *msg)
 	} else {
 		k_work_reschedule(&ask_work, K_NO_WAIT);
 	}
+}
+
+int seed_entropy_check(struct seed_entropy_check *c)
+{
+	static uint8_t all[SEED_CHECK_BLOCKS][BENTO_SEED_LEN];
+	static K_MUTEX_DEFINE(one);
+	uint32_t bits;
+
+	memset(c, 0, sizeof(*c));
+	k_mutex_lock(&one, K_FOREVER);
+	for (int i = 0; i < SEED_CHECK_BLOCKS; i++) {
+		uint8_t *b = all[c->answered];
+		uint32_t n;
+		k_spinlock_key_t k = k_spin_lock(&lock);
+
+		do {
+			n = new_nonce();
+		} while (n == nonce);
+		test_nonce = n;
+		k_spin_unlock(&lock, k);
+		k_sem_reset(&test_came);
+		(void)bento_ipc_send_seed(BENTO_SEED_REQUEST, n, NULL);
+		if (k_sem_take(&test_came, K_SECONDS(1)) != 0) {
+			break;
+		}
+		memcpy(b, test_block, BENTO_SEED_LEN);
+		c->answered++;
+		c->dead += (memcmp(b, b + 1, BENTO_SEED_LEN - 1) == 0);
+		for (uint8_t *e = all[0]; e < b; e += BENTO_SEED_LEN) {
+			if (memcmp(e, b, BENTO_SEED_LEN) == 0) {
+				c->repeated++;
+				break;
+			}
+		}
+		for (int j = 0; j < BENTO_SEED_LEN; j++) {
+			c->ones += (uint32_t)POPCOUNT(b[j]);
+		}
+	}
+
+	k_spinlock_key_t k = k_spin_lock(&lock);
+
+	test_nonce = 0; /* a late answer is ignored */
+	k_spin_unlock(&lock, k);
+	c->mark = bento_ipc_crc32(all[0], c->answered * BENTO_SEED_LEN);
+	bento_seed_wipe(all, sizeof(all));
+	bento_seed_wipe(test_block, sizeof(test_block));
+	k_mutex_unlock(&one);
+
+	/* Half of the bits, within six standard deviations (32 for 4096 bits). */
+	bits = SEED_CHECK_BLOCKS * BENTO_SEED_LEN * 8U;
+	return (c->answered == SEED_CHECK_BLOCKS && c->repeated == 0 && c->dead == 0 &&
+		c->ones > bits / 2U - 192U && c->ones < bits / 2U + 192U) ? 0 : -EIO;
 }
 
 static int get(const struct device *dev, uint8_t *buf, uint16_t len)

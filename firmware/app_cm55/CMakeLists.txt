@@ -13,6 +13,7 @@ if(CONFIG_DISPLAY_GFXSS AND NOT CONFIG_BENTO_UI)
 endif()
 
 target_sources_ifdef(CONFIG_BENTO_SENSOR_FEED app PRIVATE src/sensor_feed.c)
+target_sources_ifdef(CONFIG_BENTO_SENSOR_SEND app PRIVATE src/sensor_send.c)
 target_sources_ifdef(CONFIG_BENTO_TRNG_SELFTEST app PRIVATE src/trng_selftest.c)
 
 # CM55 receiver for CM33-NS net/BLE status events over the bento_ipc ring.

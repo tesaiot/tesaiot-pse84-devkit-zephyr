@@ -18,6 +18,7 @@ enum twin_trng {
 extern enum twin_trng twin_trng;
 extern uint8_t twin_trng_last[32]; /* what the last read returned */
 
+/* app_cm55/src/sensor_send.h has the readings that the CM55 passes on. */
 int cm55_ipc_rx_poll(void *cb, void *user);
 int cm55_ipc_send_seed(uint32_t kind, uint32_t nonce, const uint8_t *seed);
 

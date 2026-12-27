@@ -41,8 +41,8 @@ target_sources_ifdef(CONFIG_BENTO_SEED_ENTROPY app PRIVATE src/seed_entropy.c)
 
 # MQTT over TLS to TESAIoT CE. The CA file is public and optional at build time.
 if(CONFIG_BENTO_CE_MQTT)
-  target_sources(app PRIVATE src/ce_mqtt.c src/ce_mqtt_ca.c)
-  target_sources_ifdef(CONFIG_SHELL app PRIVATE src/ce_mqtt_shell.c)
+  target_sources(app PRIVATE src/ce_mqtt.c src/ce_mqtt_ca.c src/ce_sensors.c)
+  target_sources_ifdef(CONFIG_SHELL app PRIVATE src/ce_mqtt_shell.c src/ce_pem.c)
   if(NOT CONFIG_BENTO_CE_CA_FILE STREQUAL "")
     get_filename_component(ce_ca "${CONFIG_BENTO_CE_CA_FILE}" ABSOLUTE
       BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})

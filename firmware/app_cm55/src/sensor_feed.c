@@ -24,6 +24,10 @@
 
 #include <bento_ui/bento_ui.h>
 
+#ifdef CONFIG_BENTO_SENSOR_SEND
+#include "sensor_send.h"
+#endif
+
 LOG_MODULE_REGISTER(bento_sensor_feed, LOG_LEVEL_INF);
 
 #define SENSOR_POLL_MS 500U
@@ -108,6 +112,9 @@ static void feed_dps3xx(void)
 		return;
 	}
 	bento_ui_feed_sensor(BENTO_SENSOR_PRESSURE_HPA, sv_to_f(&press) * KPA_TO_HPA);
+#ifdef CONFIG_BENTO_SENSOR_SEND
+	sensor_send_pressure(sv_to_f(&press));
+#endif
 
 	if (sensor_channel_get(dev_dps3xx, SENSOR_CHAN_AMBIENT_TEMP, &temp) == 0) {
 		bento_ui_feed_sensor(BENTO_SENSOR_TEMP_C, sv_to_f(&temp));
@@ -128,6 +135,9 @@ static void feed_sht4x(void)
 	/* SHT40 is the primary ambient temp/humidity source. */
 	bento_ui_feed_sensor(BENTO_SENSOR_TEMP_C, sv_to_f(&temp));
 	bento_ui_feed_sensor(BENTO_SENSOR_HUMIDITY_PCT, sv_to_f(&hum));
+#ifdef CONFIG_BENTO_SENSOR_SEND
+	sensor_send_env(sv_to_f(&temp), sv_to_f(&hum));
+#endif
 }
 #endif
 
@@ -209,6 +219,9 @@ static void sensor_feed_thread(void *a, void *b, void *c)
 		if (device_is_ready(dev_bmm350)) {
 			feed_bmm350();
 		}
+#endif
+#ifdef CONFIG_BENTO_SENSOR_SEND
+		sensor_send_round();
 #endif
 		k_msleep(SENSOR_POLL_MS);
 	}

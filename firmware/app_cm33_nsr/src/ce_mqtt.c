@@ -20,6 +20,7 @@
 #include <zephyr/sys/util.h>
 
 #include "ce_mqtt.h"
+#include "ce_sensors.h"
 
 LOG_MODULE_REGISTER(ce_mqtt, LOG_LEVEL_INF);
 
@@ -104,8 +105,18 @@ uint32_t ce_mqtt_acked(void) { return acked; }
 
 int ce_mqtt_set_ca(const char *pem, size_t len)
 {
-	int rc = tls_credential_add(CE_SEC_TAG, TLS_CREDENTIAL_CA_CERTIFICATE, pem, len);
+	int rc;
 
+	/* The TLS code reads the buffer in place: never change it under a session. */
+	if (state != CE_MQTT_NO_LOGIN && state != CE_MQTT_NO_CA) {
+		return -EBUSY;
+	}
+	have_ca = false;
+	(void)tls_credential_delete(CE_SEC_TAG, TLS_CREDENTIAL_CA_CERTIFICATE);
+	if (pem == NULL) {
+		return 0;
+	}
+	rc = tls_credential_add(CE_SEC_TAG, TLS_CREDENTIAL_CA_CERTIFICATE, pem, len);
 	if (rc == 0) {
 		have_ca = true;
 		k_sem_give(&wake);
@@ -298,13 +309,15 @@ static int open_session(void)
 static int publish(void)
 {
 	char topic[CE_MQTT_ID_MAX + 20];
-	char body[64];
+	char sensors[CE_SENSORS_JSON_MAX];
+	char body[64 + CE_SENSORS_JSON_MAX];
 	struct mqtt_publish_param p = { 0 };
 	int rc;
 
 	snprintf(topic, sizeof(topic), "device/%s/telemetry", cur.id);
-	snprintf(body, sizeof(body), "{\"uptime_s\":%u,\"sent\":%u}",
-		 (uint32_t)(k_uptime_get() / MSEC_PER_SEC), acked + 1U);
+	(void)ce_sensors_json(sensors, sizeof(sensors));
+	snprintf(body, sizeof(body), "{\"uptime_s\":%u,\"sent\":%u%s}",
+		 (uint32_t)(k_uptime_get() / MSEC_PER_SEC), acked + 1U, sensors);
 	if (++msg_id == 0) {
 		msg_id = 1;
 	}

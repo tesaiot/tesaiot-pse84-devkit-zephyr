@@ -24,6 +24,12 @@
 #include <bento_ipc/bento_ipc.h>
 #include "wifi_service.h"
 #endif
+#ifdef CONFIG_BENTO_CE_MQTT
+#include "ce_sensors.h"
+#define SENSORS_RX ce_sensors_rx
+#else
+#define SENSORS_RX NULL
+#endif
 
 LOG_MODULE_REGISTER(bento_nsr, LOG_LEVEL_INF);
 
@@ -68,7 +74,7 @@ int main(void)
 	 * commands. k_msleep yields to the net/wifi threads and lets the core idle. */
 	for (;;) {
 #ifdef CONFIG_BENTO_IPC
-		(void)bento_ipc_rx_poll(NULL, NULL);
+		(void)bento_ipc_rx_poll(SENSORS_RX, NULL);
 #endif
 		k_msleep(10);
 	}

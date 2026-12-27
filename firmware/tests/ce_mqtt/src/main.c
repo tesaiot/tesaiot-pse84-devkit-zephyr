@@ -27,6 +27,8 @@
 #include <bento_ipc/bento_ipc.h>
 
 #include "ce_mqtt.h"
+#include "ce_sensors.h"
+#include "sensor_send.h"
 #include "cm55_twin.h"
 
 static char *host, *id, *pass_file, *ca_file, *trng;
@@ -75,15 +77,21 @@ static size_t slurp(const char *path, char *buf, size_t size)
 	return n;
 }
 
-/* The poll loops of app_cm33_nsr/src/main.c and app_cm55/src/net_ipc_rx.c. */
+/*
+ * The poll loops of app_cm33_nsr/src/main.c and app_cm55/src/net_ipc_rx.c, and
+ * the round of app_cm55/src/sensor_feed.c with fixed test readings.
+ */
 static void poll_cores(void *a, void *b, void *c)
 {
 	ARG_UNUSED(a);
 	ARG_UNUSED(b);
 	ARG_UNUSED(c);
 	for (;;) {
+		sensor_send_env(-1.256f, 55.5f);
+		sensor_send_pressure(100.832f);
+		sensor_send_round();
 		(void)cm55_ipc_rx_poll(NULL, NULL);
-		(void)bento_ipc_rx_poll(NULL, NULL);
+		(void)bento_ipc_rx_poll(ce_sensors_rx, NULL);
 		k_msleep(10);
 	}
 }

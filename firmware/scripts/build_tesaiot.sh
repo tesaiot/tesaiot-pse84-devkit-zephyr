@@ -26,9 +26,10 @@
 #     (--secure | --nsr | --cm55 select a single image; default = all three)
 #   firmware/scripts/build_tesaiot.sh --sysbuild # one consolidated sysbuild
 #     (combines with --kit; ignores the single-image selectors)
-#   firmware/scripts/build_tesaiot.sh --ce-mqtt /path/to/ca-root.pem
+#   firmware/scripts/build_tesaiot.sh --ce-mqtt [/path/to/ca-root.pem]
 #     MQTT over TLS to TESAIoT CE, see docs/MQTT_TLS.md (combines with --kit and
-#     the image selectors, not with --sysbuild)
+#     the image selectors, not with --sysbuild). Without a file the certificate
+#     is pasted on the shell.
 #
 # Env overrides: WEST_TOP (default ~/zephyr-pse84), FW (auto).
 set -euo pipefail
@@ -44,7 +45,7 @@ SHIELD_ARG="-DSHIELD=tesaiot_base"
 CM55_SHIELD_ARG="-Dapp_cm55_SHIELD=tesaiot_base"
 SB_VARIANT_ARG=""
 TAG=tesa
-DO_S=0; DO_NSR=0; DO_CM55=0; ANY=0; DO_SYSBUILD=0; CE_CA=""
+DO_S=0; DO_NSR=0; DO_CM55=0; ANY=0; DO_SYSBUILD=0; CE=0; CE_CA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --kit)      SHIELD_ARG=""; CM55_SHIELD_ARG=""; SB_VARIANT_ARG="-DSB_EXTRA_CONF_FILE=kit.conf"; TAG=kit; shift ;;
@@ -52,7 +53,8 @@ while [ $# -gt 0 ]; do
     --nsr)      DO_NSR=1; ANY=1; shift ;;
     --cm55)     DO_CM55=1; ANY=1; shift ;;
     --sysbuild) DO_SYSBUILD=1; shift ;;
-    --ce-mqtt)  CE_CA="${2:?--ce-mqtt needs a ca-root.pem file}"; shift 2 ;;
+    --ce-mqtt)  CE=1; shift
+                case "${1:-}" in ""|--*) ;; *) CE_CA="$1"; shift ;; esac ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -60,11 +62,13 @@ done
 if [ "$ANY" -eq 0 ]; then DO_S=1; DO_NSR=1; DO_CM55=1; fi
 
 NSR_CONF="wifi.conf"; CM55_CONF="touch.conf;nouart.conf"; CE_ARGS=()
-if [ -n "$CE_CA" ]; then
+if [ "$CE" -eq 1 ]; then
   [ "$DO_SYSBUILD" -eq 0 ] || { echo "--ce-mqtt does not work with --sysbuild" >&2; exit 2; }
-  CE_CA="$(cd "$(dirname "$CE_CA")" && pwd)/$(basename "$CE_CA")"
-  [ -f "$CE_CA" ] || { echo "no such file: $CE_CA" >&2; exit 2; }
   NSR_CONF="$NSR_CONF;mqtt.conf"; CM55_CONF="$CM55_CONF;seed.conf"; TAG="$TAG-ce"
+fi
+if [ -n "$CE_CA" ]; then
+  [ -f "$CE_CA" ] || { echo "no such file: $CE_CA" >&2; exit 2; }
+  CE_CA="$(cd "$(dirname "$CE_CA")" && pwd)/$(basename "$CE_CA")"
   CE_ARGS=("-DCONFIG_BENTO_CE_CA_FILE=\"$CE_CA\"")
 fi
 
