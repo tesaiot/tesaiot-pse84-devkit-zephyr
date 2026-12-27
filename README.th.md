@@ -109,6 +109,8 @@ TESAIoT Dev Kit ใช้ KIT_PSE84_AI เป็นแกน จึงต่อ�
 ต้องมี Python 3.12 ขึ้นไป, Git และ
 [เครื่องมือพื้นฐานของ Zephyr](https://docs.zephyrproject.org/4.5.0/develop/getting_started/index.html#install-dependencies)
 (CMake, Ninja, dtc) บน Linux หรือ macOS และเผื่อพื้นที่ดิสก์ประมาณ 10 GB
+บน Ubuntu 24.04 ให้ติดตั้ง `python3-dev` ด้วย ถ้าไม่มี `setup_workspace.sh`
+จะหยุดกลางทางเพราะหา `Python.h` ไม่พบ
 
 ```sh
 git clone https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr.git

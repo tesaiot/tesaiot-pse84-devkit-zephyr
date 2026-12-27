@@ -113,6 +113,8 @@ checks the image format and hash only; no signing key is used.
 You need Python 3.12 or newer, Git, and Zephyr's
 [host tools](https://docs.zephyrproject.org/4.5.0/develop/getting_started/index.html#install-dependencies)
 (CMake, Ninja, dtc), on Linux or macOS. Allow about 10 GB of disk space.
+On Ubuntu 24.04 also install `python3-dev`; without it `setup_workspace.sh` stops
+half way at a missing `Python.h`.
 
 ```sh
 git clone https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr.git
