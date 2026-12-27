@@ -121,8 +121,8 @@ static const struct sim_event pots_timeline[] = {
  * Menu tour: open every card on the Home row, hold each page long enough to
  * render and settle, then come back. The card row scrolls, so the three visible
  * slots are used and the row is swiped between passes — that way the tour never
- * depends on off-screen coordinates. "Home" is the back button every page puts
- * at the top left.
+ * depends on off-screen coordinates. "Home" is the back button every page has
+ * at the top left, though not at one height, see below.
  *
  * COORDINATES ARE DISPLAY SPACE (0..799 x 0..479), which is NOT what a
  * screenshot shows: the SDL window is 900x560 and the panel is centred inside
@@ -131,11 +131,14 @@ static const struct sim_event pots_timeline[] = {
  * big targets like the menu cards still get hit, which makes the mistake look
  * like it works, but the 80x36 Home button is missed every time.
  *
- * The Home button is created at display (10, 36) with size 80x36
- * (pm_create_back_button: UI_SPACE_MD, UI_STATUS_BAR_H + UI_SPACE_XS), so its
- * centre is (50, 54).
+ * The Home button is not at the same place on every page:
+ *   pm_create_back_button()   y 36..72  (UI_STATUS_BAR_H + UI_SPACE_XS, 36 high)
+ *   page_smart_watch.c        y  8..44
+ *   page_wifi.c               y  8..42
+ * y = 40 is inside all three. The centre of the first, y = 54, misses the other
+ * two, and the tour then stays on that page until its end.
  */
-#define TOUR_HOME_BTN  "50,54"
+#define TOUR_HOME_BTN  "50,40"
 #define TOUR_SLOT_1    "154,365"
 #define TOUR_SLOT_2    "376,365"
 #define TOUR_SLOT_3    "598,365"
