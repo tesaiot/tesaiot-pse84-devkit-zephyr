@@ -13,3 +13,4 @@ and hardware check.
 - [010 Wi-Fi SSID Scan](010_WiFi_SSID_Scan/README.md) lists nearby networks with their signal strength and channel.
 - [011 Bluetooth LE Advertiser](011_Bluetooth_LE_Advertiser/README.md) controls advertising and exposes Nordic UART Service.
 - [012 CM55 to CM33-NS PSA Mailbox Relay](012_CM55_CM33_IPC_Mailbox/README.md) verifies 100 ordered requests across the cores.
+- [013 External Flash Raw Access](013_External_Flash_Raw_Access/README.md) writes and verifies a pattern in external QSPI scratch space.
