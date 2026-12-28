@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: display_clock_startup
+build:
+  cmake: .

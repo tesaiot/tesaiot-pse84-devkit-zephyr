@@ -17,3 +17,4 @@ and hardware check.
 - [014 LittleFS Storage](014_LittleFS_Storage/README.md) verifies a text-file lifecycle and persistence across reboot.
 - [015 Device Settings CRC](015_Device_Settings_CRC/README.md) verifies FCB settings persistence across reboot.
 - [016 Secure Crypto Services](016_Secure_Crypto_Services/README.md) verifies TF-M PSA Crypto operations.
+- [017 LVGL Waveshare 4.3-inch Display](017_LVGL_Waveshare_4_3_Display/README.md) renders text and reports DSI and framebuffer status.
