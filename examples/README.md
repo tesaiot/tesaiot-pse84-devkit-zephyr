@@ -15,3 +15,4 @@ and hardware check.
 - [012 CM55 to CM33-NS PSA Mailbox Relay](012_CM55_CM33_IPC_Mailbox/README.md) verifies 100 ordered requests across the cores.
 - [013 External Flash Raw Access](013_External_Flash_Raw_Access/README.md) writes and verifies a pattern in external QSPI scratch space.
 - [014 LittleFS Storage](014_LittleFS_Storage/README.md) verifies a text-file lifecycle and persistence across reboot.
+- [015 Device Settings CRC](015_Device_Settings_CRC/README.md) verifies FCB settings persistence across reboot.
