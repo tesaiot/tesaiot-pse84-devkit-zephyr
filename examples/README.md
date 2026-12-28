@@ -16,3 +16,4 @@ and hardware check.
 - [013 External Flash Raw Access](013_External_Flash_Raw_Access/README.md) writes and verifies a pattern in external QSPI scratch space.
 - [014 LittleFS Storage](014_LittleFS_Storage/README.md) verifies a text-file lifecycle and persistence across reboot.
 - [015 Device Settings CRC](015_Device_Settings_CRC/README.md) verifies FCB settings persistence across reboot.
+- [016 Secure Crypto Services](016_Secure_Crypto_Services/README.md) verifies TF-M PSA Crypto operations.
