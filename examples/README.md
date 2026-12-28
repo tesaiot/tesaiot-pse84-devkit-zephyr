@@ -19,3 +19,4 @@ and hardware check.
 - [016 Secure Crypto Services](016_Secure_Crypto_Services/README.md) verifies TF-M PSA Crypto operations.
 - [017 LVGL Waveshare 4.3-inch Display](017_LVGL_Waveshare_4_3_Display/README.md) renders text and reports DSI and framebuffer status.
 - [018 LVGL Waveshare Touch Input](018_LVGL_Waveshare_Touch_Input/README.md) drives an LVGL button from the FT5406 touchscreen.
+- [019 LVGL Animated Waveform](019_LVGL_Animated_Waveform/README.md) renders a BMI270-controlled particle-fluid animation.
