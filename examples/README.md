@@ -21,3 +21,4 @@ and hardware check.
 - [018 LVGL Waveshare Touch Input](018_LVGL_Waveshare_Touch_Input/README.md) drives an LVGL button from the FT5406 touchscreen.
 - [019 LVGL Animated Waveform](019_LVGL_Animated_Waveform/README.md) renders a BMI270-controlled particle-fluid animation.
 - [020 Kalman Artificial Horizon](020_Kalman_Artificial_Horizon/README.md) displays attitude, relative heading, and barometric data.
+- [021 BGT60TR13C Radar](021_Radar_BGT60TR13C/README.md) verifies radar FIFO transport and raw ADC acquisition.
