@@ -7,7 +7,9 @@
 #
 # The order is fixed: CM55, then the CM33 non-secure image, then the signed CM33
 # secure image, which starts the other two. Flashing only one image leaves the
-# set out of step and the display dark.
+# set out of step and the display dark. Each image is read back and compared; the
+# script stops with FLASH FAILED when one is not right. See flash_lib.sh for the
+# one case in which it cannot read back; the last line then says so.
 #
 # Usage: flash_all.sh [--kit] [--ce-mqtt]     (--kit = bare KIT_PSE84_AI)
 # Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, PROBE_SERIAL (the
@@ -15,6 +17,7 @@
 # directory of Infineon's OpenOCD (the one in the Zephyr SDK has no KitProg3).
 # BUILD is the --sysbuild folder, or with --ce-mqtt the folder that holds them all
 # (default $WEST_TOP/builds).
+# QSPI_FLASHLOADER: see flash_lib.sh.
 set -euo pipefail
 
 WEST_TOP="${WEST_TOP:-$HOME/zephyr-pse84}"
@@ -24,7 +27,7 @@ for a in "$@"; do
     case "$a" in
         --kit) TAG=kit ;;
         --ce-mqtt) CE=1 ;;
-        -h|--help) sed -n '5,18p' "$0"; exit 0 ;;
+        -h|--help) sed -n '5,20p' "$0"; exit 0 ;;
         *) echo "unknown arg: $a" >&2; exit 2 ;;
     esac
 done
@@ -73,13 +76,12 @@ if [ -z "${PROBE_SERIAL:-}" ]; then
     fi
 fi
 
+source "$(dirname "${BASH_SOURCE[0]}")/flash_lib.sh"
 SUP="$WEST_TOP/zephyr/boards/infineon/kit_pse84_ai/support"
+CHECK="written, read back and equal"
 for i in "${IMAGES[@]}"; do
     echo "== flashing $i"
-    "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" \
-        ${PROBE_SERIAL:+-c "set _ZEPHYR_BOARD_SERIAL $PROBE_SERIAL"} \
-        -f "$SUP/openocd.cfg" \
-        -c init -c "reset init" -c "flash write_image erase {$BUILD/$i}" \
-        -c "reset run" -c shutdown
+    flash_hex "$BUILD/$i"
+    if [ "$FLASH_READ_BACK" = no ]; then CHECK="written, not read back"; fi
 done
-echo "== Done. If the display stays dark, unplug the board and plug it in again."
+echo "== Done, all three images $CHECK. If the display stays dark, unplug the board and plug it in again."

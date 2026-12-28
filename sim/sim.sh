@@ -22,6 +22,7 @@
 #   SIM_WS      Zephyr west workspace (default: ~/zephyr-pse84 if it exists,
 #               else sim/workspace — created on demand)
 #   SIM_IMAGE   Docker image tag (default: pse84-sim)
+#   SIM_VIDEO_MAX  longest recording for video, in seconds (default: 150)
 #   SIM_SCENARIO  scenario for window/vnc runs: "boot" (default) or "wifi"
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -219,25 +220,35 @@ cmd_tour() {
 }
 
 # Record the robot driving the UI. Frames are grabbed from the container's own X
-# display while the scenario plays, then assembled on the host — ffmpeg is not in
-# the image, and keeping it out keeps the image small.
+# display until the scenario says that it is done, or for SIM_VIDEO_MAX seconds,
+# then assembled on the host — ffmpeg is not in the image, and keeping it out
+# keeps the image small.
 cmd_video() {
-    local out="${1:-sim_tour.mp4}" fps=10 secs=60
+    local out="${1:-sim_tour.mp4}" fps=10 max="${SIM_VIDEO_MAX:-150}"
     local countdown="${SIM_COUNTDOWN:-5}"
     prepare; build
     command -v ffmpeg >/dev/null 2>&1 \
-        || die "ffmpeg not found on the host (brew install ffmpeg) — `sim.sh tour` still works."
-    say "recording the menu tour (~${secs}s)"
+        || die "ffmpeg not found on the host (brew install ffmpeg) — 'sim.sh tour' still works."
+    say "recording the menu tour until it ends (about 80s, at most ${max}s)"
     say "a ${countdown}s countdown plays first, so a screen recorder can be started in time"
     dock -e SIM_SCENARIO=pages -e SIM_COUNTDOWN="$countdown" "$IMAGE" bash -c "
         rm -rf '$BUILD_DIR/frames'; mkdir -p '$BUILD_DIR/frames' '$BUILD_DIR'
         Xvfb :99 -screen 0 900x560x24 >/dev/null 2>&1 &
         sleep 1
         export DISPLAY=:99 SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software
-        ./$BUILD_DIR/zephyr/zephyr.exe >/dev/null 2>&1 &
+        ./$BUILD_DIR/zephyr/zephyr.exe >/tmp/sim.log 2>&1 &
         APP=\$!
-        n=0
-        while [ \$n -lt $((fps * secs)) ]; do
+        n=0 last=-1 end=\$((SECONDS + $max))
+        while [ \$n -ne \$last ]; do
+            if [ \$last -lt 0 ]; then
+                if grep -q 'sim_scenario: done' /tmp/sim.log; then
+                    last=\$((n + $fps))      # one more second of the last page
+                elif [ \$SECONDS -ge \$end ]; then
+                    echo '!! the tour did not end within ${max}s: the video is cut off' >&2; break
+                elif ! kill -0 \$APP 2>/dev/null; then
+                    echo '!! the simulator stopped before the end of the tour' >&2; tail -5 /tmp/sim.log >&2; break
+                fi
+            fi
             xwd -root -silent -out '$BUILD_DIR/frames/f'\$(printf %04d \$n)'.xwd' 2>/dev/null
             n=\$((n + 1))
             sleep 0.$(printf %02d $((100 / fps)))
@@ -281,6 +292,6 @@ tour)   shift || true; cmd_tour "${1:-}" ;;
 video)  shift || true; cmd_video "${1:-}" ;;
 shell)  cmd_shell ;;
 clean)  cmd_clean ;;
--h|--help|help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//' ;;
+-h|--help|help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//' ;;
 *) die "unknown command: $1  (try: ./sim/sim.sh help)" ;;
 esac
