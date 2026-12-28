@@ -118,4 +118,9 @@ echo "== Built images ($TAG):"
 [ "$DO_NSR" -eq 1 ]  && echo "   NS rad : builds/${TAG}-nsr/zephyr/zephyr.hex"
 [ "$DO_S" -eq 1 ]    && echo "   Secure : builds/${TAG}-s/zephyr/zephyr.signed.hex  (flash the SIGNED hex)"
 echo "== Flash order: CM55 -> NS radio -> Secure(signed). See README.md"
-echo "== Tip: --sysbuild builds all three at once and records this order in domains.yaml"
+if [ "$CE" -eq 1 ]; then
+  K=""; [ "$TAG" = kit-ce ] && K=" --kit"
+  echo "== Flash all three: firmware/scripts/flash_all.sh --ce-mqtt${K}"
+else
+  echo "== Tip: --sysbuild builds all three at once and records this order in domains.yaml"
+fi

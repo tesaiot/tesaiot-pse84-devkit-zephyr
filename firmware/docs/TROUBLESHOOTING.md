@@ -167,6 +167,10 @@ uart2 baud; a wide baud sweep finds no clean rate (non-integer shift).
 **Work around it:** read progress from **shared-SRAM markers** over SWD (halt
 `cat1d.cm33`, safe for the display), or capture the *early* boot log before WiFi
 comes up. Do not trust the console during WiFi activity.
+**Since then:** images built by `build_tesaiot.sh` apply `app_cm55/nouart.overlay`,
+which also stops the CM55 from rewriting the SCB2 clock divider (that alone made
+the console unreadable). Whether the garbling above still happens with these
+images has not been checked on a board.
 
 ### openocd: use the ModusToolbox build, not the SDK one
 The Zephyr SDK openocd lacks the `kitprog3` interface (`The specified debug

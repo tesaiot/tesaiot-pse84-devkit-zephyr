@@ -98,13 +98,14 @@ and damaged, and checks what is said about sensors that do not answer.
 
 ## Trying it on a board
 
-None of this has run on a board. Go in this order and stop at the first step that
-fails. Use a test server and a test device. Build with `--ce-mqtt` and flash all
-three images in the order given in the [README](../README.md#flash). The shell is
+No log of a board run of the Wi-Fi and CE part is kept with this code, so treat
+it as not verified on a board. Go in this order and stop at the first step that
+fails. Use a test server and a test device. Build with `--ce-mqtt`, then flash all
+three images with `firmware/scripts/flash_all.sh --ce-mqtt` (add `--kit` to both
+for the bare kit). The shell is
 on the KitProg3 serial port, 115200 baud.
 
-1. **Random source of the CM55.** It has never been read on a real board, and
-   everything below depends on it. The display must come up as usual and the log
+1. **Random source of the CM55.** Everything below depends on it. The display must come up as usual and the log
    must show `random numbers ready`. Then `bento ce random` asks the CM55 for 16
    blocks of 32 bytes and throws them away; TLS never uses them. It passes only when
    - it prints `random source: PASS`: 16 of 16 blocks came, none repeats, none has

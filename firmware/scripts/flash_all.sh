@@ -2,27 +2,53 @@
 # Copyright (c) 2025-2026 Wiroon Sriborrirux
 # SPDX-License-Identifier: Apache-2.0
 #
-# Flash the three images made by `build_tesaiot.sh --sysbuild`.
+# Flash the three images made by `build_tesaiot.sh --sysbuild`, or, with
+# --ce-mqtt, those made by `build_tesaiot.sh --ce-mqtt`.
 #
 # The order is fixed: CM55, then the CM33 non-secure image, then the signed CM33
 # secure image, which starts the other two. Flashing only one image leaves the
 # set out of step and the display dark.
 #
-# Usage: flash_all.sh [--kit]     (--kit = bare KIT_PSE84_AI)
+# Usage: flash_all.sh [--kit] [--ce-mqtt]     (--kit = bare KIT_PSE84_AI)
 # Env overrides: WEST_TOP (default ~/zephyr-pse84), BUILD, PROBE_SERIAL (the
 # KitProg3 serial number; required when two boards are connected), and OOCD, the
 # directory of Infineon's OpenOCD (the one in the Zephyr SDK has no KitProg3).
+# BUILD is the --sysbuild folder, or with --ce-mqtt the folder that holds them all
+# (default $WEST_TOP/builds).
 set -euo pipefail
 
 WEST_TOP="${WEST_TOP:-$HOME/zephyr-pse84}"
 TAG=tesa
-case "${1:-}" in
-    "") ;;
-    --kit) TAG=kit ;;
-    -h|--help) sed -n '5,15p' "$0"; exit 0 ;;
-    *) echo "unknown arg: $1" >&2; exit 2 ;;
-esac
-BUILD="${BUILD:-$WEST_TOP/builds/${TAG}-all}"
+CE=0
+for a in "$@"; do
+    case "$a" in
+        --kit) TAG=kit ;;
+        --ce-mqtt) CE=1 ;;
+        -h|--help) sed -n '5,18p' "$0"; exit 0 ;;
+        *) echo "unknown arg: $a" >&2; exit 2 ;;
+    esac
+done
+# Flash what was asked for and nothing else: a missing image stops the script.
+if [ "$CE" -eq 1 ]; then
+    BUILD="${BUILD:-$WEST_TOP/builds}"
+    IMAGES=("${TAG}-ce-m55/app_cm55/zephyr/zephyr.hex"
+            "${TAG}-ce-nsr/zephyr/zephyr.hex"
+            "${TAG}-ce-s/zephyr/zephyr.signed.hex")
+    HOW="build_tesaiot.sh --ce-mqtt"
+else
+    BUILD="${BUILD:-$WEST_TOP/builds/${TAG}-all}"
+    IMAGES=(app_cm55/zephyr/zephyr.hex
+            app_cm33_nsr/zephyr/zephyr.hex
+            app_cm33_s/zephyr/zephyr.signed.hex)
+    HOW="build_tesaiot.sh --sysbuild"
+    if [ -d "$WEST_TOP/builds/${TAG}-ce-nsr" ]; then
+        echo "note: there is also a --ce-mqtt build; to flash that one, add --ce-mqtt" >&2
+    fi
+fi
+[ "$TAG" = kit ] && HOW="$HOW --kit"
+for i in "${IMAGES[@]}"; do
+    [ -f "$BUILD/$i" ] || { echo "missing $BUILD/$i: run $HOW first" >&2; exit 1; }
+done
 
 if [ -z "${OOCD:-}" ]; then
     for d in /Applications/ModusToolboxProgtools-*/openocd \
@@ -48,13 +74,6 @@ if [ -z "${PROBE_SERIAL:-}" ]; then
 fi
 
 SUP="$WEST_TOP/zephyr/boards/infineon/kit_pse84_ai/support"
-IMAGES=(app_cm55/zephyr/zephyr.hex
-        app_cm33_nsr/zephyr/zephyr.hex
-        app_cm33_s/zephyr/zephyr.signed.hex)
-
-for i in "${IMAGES[@]}"; do
-    [ -f "$BUILD/$i" ] || { echo "missing $BUILD/$i: build first" >&2; exit 1; }
-done
 for i in "${IMAGES[@]}"; do
     echo "== flashing $i"
     "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" \
