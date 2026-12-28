@@ -307,8 +307,10 @@ them in a container.
   can be guessed.
 
 - **MQTT over TLS** to TESAIoT CE is opt-in (`build_tesaiot.sh --ce-mqtt`). It is
-  tested on native_sim against a test server; **no log of a board run is kept**. See
-  [`docs/MQTT_TLS.md`](docs/MQTT_TLS.md), which starts the board trial with the TRNG.
+  tested on native_sim against a test server. In **one short run on a TESAIoT Dev
+  Kit** the board counted 4 messages confirmed by the server, and with another CA
+  certificate it never connected (error -113). See [`docs/MQTT_TLS.md`](docs/MQTT_TLS.md) for what
+  that run did not cover and for the order of a board trial.
 
 See [`docs/STORAGE.md`](docs/STORAGE.md) and
 [`docs/UPSTREAM_ISSUES.md`](docs/UPSTREAM_ISSUES.md).

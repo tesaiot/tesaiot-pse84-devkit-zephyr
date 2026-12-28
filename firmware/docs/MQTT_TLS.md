@@ -98,12 +98,17 @@ and damaged, and checks what is said about sensors that do not answer.
 
 ## Trying it on a board
 
-No log of a board run of the Wi-Fi and CE part is kept with this code, so treat
-it as not verified on a board. Go in this order and stop at the first step that
-fails. Use a test server and a test device. Build with `--ce-mqtt`, then flash all
-three images with `firmware/scripts/flash_all.sh --ce-mqtt` (add `--kit` to both
-for the bare kit). The shell is
-on the KitProg3 serial port, 115200 baud.
+The Wi-Fi and CE part has had one short run on a TESAIoT Dev Kit, on 28 December
+2026. The board counted 4 messages confirmed by the server. With another CA
+certificate it never connected (error -113); with the right one it connected
+again. That run did not cover every step below. Among others, no board result is
+recorded for a refused wrong password, for a host name that the certificate does
+not contain, or for steps 8 to 10.
+
+Go in this order and stop at the first step that fails. Use a test server and a
+test device. Build with `--ce-mqtt`, then flash all three images with
+`firmware/scripts/flash_all.sh --ce-mqtt` (add `--kit` to both for the bare kit).
+The shell is on the KitProg3 serial port, 115200 baud.
 
 1. **Random source of the CM55.** Everything below depends on it. The display must come up as usual and the log
    must show `random numbers ready`. Then `bento ce random` asks the CM55 for 16
