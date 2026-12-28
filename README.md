@@ -103,10 +103,14 @@ but was last run on hardware with an earlier Zephyr version.
 | USB host, over-the-air update | Not included |
 | CapSense, CAN, header UART / PWM / GPIO, storage on RRAM | Builds, not tested on hardware |
 
-**Security:** do not use this preview to protect anything. Random numbers on the
-CM33 non-secure core, which runs Wi-Fi, come from a fixed seed and are
-predictable. The CM55 uses the hardware random number generator. Secure boot
-checks the image format and hash only; no signing key is used.
+**Security:** do not use this preview to protect anything. In the usual build,
+random numbers on the CM33 non-secure core, which runs Wi-Fi, come from a fixed
+seed and are predictable. The CM55 uses the hardware random number generator.
+A `--ce-mqtt` build is the exception: that core takes its seeds from the CM55's
+generator, and without them TLS is refused. The check on those seeds does not
+prove the quality of the random numbers
+([MQTT_TLS.md](firmware/docs/MQTT_TLS.md)). Secure boot checks the image format
+and hash only; no signing key is used.
 
 ## Quick start
 
