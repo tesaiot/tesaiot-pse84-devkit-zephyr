@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+pyserial==3.5
+numpy>=1.26,<3
+ai-edge-litert==2.3.0

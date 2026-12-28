@@ -22,3 +22,4 @@ and hardware check.
 - [019 LVGL Animated Waveform](019_LVGL_Animated_Waveform/README.md) renders a BMI270-controlled particle-fluid animation.
 - [020 Kalman Artificial Horizon](020_Kalman_Artificial_Horizon/README.md) displays attitude, relative heading, and barometric data.
 - [021 BGT60TR13C Radar](021_Radar_BGT60TR13C/README.md) verifies radar FIFO transport and raw ADC acquisition.
+- [022 Radar AI Gestures](022_Radar_AI_Gestures/README.md) runs local DEEPCRAFT gesture inference on the CM55.
