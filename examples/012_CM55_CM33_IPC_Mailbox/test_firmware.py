@@ -25,16 +25,21 @@ def verify(capture):
         raise ValueError("Missing relay boot markers or invalid host PSA version")
 
     relay = [line for line in lines if line.startswith(("OK RELAY ", "PASS RELAY "))]
-    if relay[:2] != [IDLE, START] or len(relay) != 103:
+    # Startup and an explicit status command can both report idle.
+    idle_count = 0
+    while idle_count < len(relay) and relay[idle_count] == IDLE:
+        idle_count += 1
+    run = relay[idle_count:]
+    if idle_count == 0 or len(run) != 102 or run[0] != START:
         raise ValueError("Expected idle status, 100 ordered relay requests, and completion")
 
     version = int(host[1], 16)
-    for seq, line in enumerate(relay[2:-1], start=1):
+    for seq, line in enumerate(run[1:-1], start=1):
         match = re.fullmatch(r"OK RELAY SEQ=([0-9]+) PSA_VERSION=0x([0-9a-fA-F]{8})", line)
         if match is None or int(match[1]) != seq or int(match[2], 16) != version:
             raise ValueError(f"Missing or inconsistent relay response at sequence {seq}")
 
-    done = re.fullmatch(r"PASS RELAY COUNT=100 PSA_VERSION=0x([0-9a-fA-F]{8})", relay[-1])
+    done = re.fullmatch(r"PASS RELAY COUNT=100 PSA_VERSION=0x([0-9a-fA-F]{8})", run[-1])
     if done is None or int(done[1], 16) != version:
         raise ValueError("Missing or inconsistent relay completion marker")
     return version
