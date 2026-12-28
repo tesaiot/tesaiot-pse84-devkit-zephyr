@@ -196,11 +196,11 @@ OOCD=/Applications/ModusToolbox/packs/PSOC-E84-EA/tools/openocd
 SUP=zephyr/boards/infineon/kit_pse84_ai/support
 "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" -f "$SUP/openocd.cfg" \
   -c init \
-  -c 'reset init' -c 'flash write_image erase builds/cm55-nouart/app_cm55/zephyr/zephyr.hex' -c 'verify_image builds/cm55-nouart/app_cm55/zephyr/zephyr.hex' \
-  -c 'reset init' -c 'flash write_image erase builds/cm33-nsr-wifi/zephyr/zephyr.hex' -c 'verify_image builds/cm33-nsr-wifi/zephyr/zephyr.hex' \
-  -c 'reset init' -c 'flash write_image erase builds/cm33s-nslaunch/zephyr/zephyr.signed.hex' -c 'verify_image builds/cm33s-nslaunch/zephyr/zephyr.signed.hex' \
+  -c 'reset init' -c 'flash write_image erase builds/cm55-nouart/app_cm55/zephyr/zephyr.hex' \
+  -c 'reset init' -c 'flash write_image erase builds/cm33-nsr-wifi/zephyr/zephyr.hex' \
+  -c 'reset init' -c 'flash write_image erase builds/cm33s-nslaunch/zephyr/zephyr.signed.hex' \
   -c 'reset run' -c shutdown
-# each image must report "wrote N bytes" and "verified N bytes" with N above 0;
+# each image must report "wrote N bytes" with N above 0;
 # 0 means that openocd did not find qspi_config.cfg in $SUP: nothing was written.
 # then a physical POR to relight the panel.
 ```

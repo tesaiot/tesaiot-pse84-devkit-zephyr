@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do
         --app-only)   DO_SECURE=0; shift ;;
         --secure-only) DO_APP=0; shift ;;
         --no-build)   DO_BUILD=0; shift ;;
-        -h|--help)    sed -n '2,30p' "$0"; exit 0 ;;
+        -h|--help)    sed -n '6,25p' "$0"; exit 0 ;;
         *) echo "unknown arg: $1" >&2; exit 2 ;;
     esac
 done

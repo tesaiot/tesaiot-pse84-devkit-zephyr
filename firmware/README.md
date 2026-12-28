@@ -183,7 +183,7 @@ Two rules, both learned by breaking them:
 OOCD=/Applications/ModusToolboxProgtools-1.6/openocd
 SUP=~/zephyr-pse84/zephyr/boards/infineon/kit_pse84_ai/support
 flash() { "$OOCD/bin/openocd" -s "$OOCD/scripts" -s "$SUP" -f "$SUP/openocd.cfg" \
-  -c init -c "reset init" -c "flash write_image erase $1" -c "verify_image $1" \
+  -c init -c "reset init" -c "flash write_image erase $1" \
   -c "reset run" -c shutdown; }
 
 flash <build>/app_cm55/zephyr/zephyr.hex          # 1. CM55
@@ -191,12 +191,14 @@ flash <build>/app_cm33_nsr/zephyr/zephyr.hex      # 2. NS radio
 flash <build>/app_cm33_s/zephyr/zephyr.signed.hex # 3. secure (SIGNED)
 ```
 
-Each image must report `wrote N bytes` and `verified N bytes`, with N above 0.
+Each image must report `wrote N bytes`, with N above 0.
 `wrote 0 bytes` means that nothing was written: OpenOCD did not find
 `$SUP/qspi_config.cfg`, and it does not count that as an error.
 
-`scripts/flash_all.sh` does this for a `--sysbuild` build and checks the byte
-counts. The hex files are
+`scripts/flash_all.sh` does this for a `--sysbuild` build and checks it: the
+byte count, and each image read back and compared. OpenOCD's own flash loader
+cannot read this board back, so the script uses the one in the Zephyr workspace,
+see `scripts/flash_lib.sh`. The hex files are
 ordinary Intel-HEX, so any programmer works — keep the order and use the
 **signed** secure hex.
 
