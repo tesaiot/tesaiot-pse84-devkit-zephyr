@@ -25,3 +25,4 @@ and hardware check.
 - [022 Radar AI Gestures](022_Radar_AI_Gestures/README.md) runs local DEEPCRAFT gesture inference on the CM55.
 - [023 AES-256-GCM Encrypted Files](023_AES256_GCM_Encrypted_Files/README.md) verifies authenticated files and reboot persistence.
 - [024 AES-128-GCM Encrypted Files](024_AES128_GCM_Encrypted_Files/README.md) verifies authenticated files in its own partition.
+- [025 ChaCha20-Poly1305 Encrypted Files](025_ChaCha20_Poly1305_Encrypted_Files/README.md) verifies authenticated files in its own partition.

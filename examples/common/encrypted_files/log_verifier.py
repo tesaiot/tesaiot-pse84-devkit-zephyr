@@ -27,6 +27,11 @@ AES128 = Profile(
     "AES128_GCM", 2, 128, 0xe00000,
     "13ed254de29e71d3c35beb01ba2efe8723b78875c7786b617eb86bb688d93cf30fca71080f97f42d7229e228d47867dc",
 )
+CHACHA20_POLY1305 = Profile(
+    "CHACHA20_POLY1305", 3, 256, 0xf00000,
+    "097a8a83ad9223c73f0ab578149080ec59e12074c5e13b2e7e0eb55ee95d38a3"
+    "ae6eee2a82109176e4871b298427f9e1",
+)
 
 
 def require(condition, message):
