@@ -56,9 +56,10 @@ The total counts the 26 implemented example directories once.
 - [ ] Verify over-the-air discovery and NUS data exchange in **011**.
   Chapter **028** separately passed encrypted loopback and bond reuse after reboot.
 - [x] **017**. All three demo text lines were visible and legible on the LCD.
-- [ ] Check visible LCD output in **018–020**. Verify physical tilt response
+- [x] **018**. The LCD showed **Button clicked!** and the visible counter
+  increased after a tap. UART recorded the touch and LVGL click.
+- [ ] Check visible LCD output in **019–020**. Verify physical tilt response
   in **019**, and mounting, orientation, and calibrated north heading in **020**.
-  The physical tap and LVGL click UART check already passed in **018**.
 - [ ] Measure classification accuracy with real human gestures in **022**.
 - [ ] Verify FCB behavior with deliberately corrupted records in **015**.
 - [ ] Run physical power-cut, full-capacity, and endurance tests on disposable
