@@ -27,3 +27,4 @@ and hardware check.
 - [024 AES-128-GCM Encrypted Files](024_AES128_GCM_Encrypted_Files/README.md) verifies authenticated files in its own partition.
 - [025 ChaCha20-Poly1305 Encrypted Files](025_ChaCha20_Poly1305_Encrypted_Files/README.md) verifies authenticated files in its own partition.
 - [026 Encrypted Sensor Logger](026_Encrypted_Sensor_Logger/README.md) records and verifies authenticated sensor data.
+- [027 Storage Resilience and Factory Reset](027_Storage_Resilience_Factory_Reset/README.md) verifies a dedicated encrypted storage reset.

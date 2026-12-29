@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Dedicated 1 MiB lifecycle-test area; confirmed erased on the test board. */
+&flash0 {
+    partitions {
+        encrypted_partition: partition@1d00000 {
+            compatible = "zephyr,mapped-partition";
+            label = "storage-lifecycle-027";
+            reg = <0x1d00000 0x100000>;
+        };
+    };
+};

@@ -23,8 +23,19 @@
 #define HEADER_SIZE 32
 #define TAG_SIZE 16
 #define RECORD_SIZE (HEADER_SIZE + MAX_DATA + TAG_SIZE)
-#define KEY_ID (0x2300 + EF_ALGORITHM)
-#define COUNTER_UID (0x45465300ULL + EF_ALGORITHM)
+#ifndef EF_KEY_ID
+#define EF_KEY_ID (0x2300 + EF_ALGORITHM)
+#endif
+#ifndef EF_COUNTER_UID
+#define EF_COUNTER_UID (0x45465300ULL + EF_ALGORITHM)
+#endif
+#define KEY_ID EF_KEY_ID
+#define COUNTER_UID EF_COUNTER_UID
+#ifdef EF_LIFECYCLE
+#define RESET_UID 0x45465227ULL
+#define GENERATION_UID 0x45464727ULL
+#define RESET_CONFIRMATION "CONFIRM-ERASE-027"
+#endif
 #if EF_ALGORITHM == 3
 #define ALGORITHM PSA_ALG_CHACHA20_POLY1305
 #define KEY_TYPE PSA_KEY_TYPE_CHACHA20
@@ -43,6 +54,10 @@ static const struct device *const uart = DEVICE_DT_GET(DT_CHOSEN(zephyr_console)
 static const struct flash_area *area;
 static bool mounted, key_ready;
 static uint64_t counter;
+#ifdef EF_LIFECYCLE
+static uint32_t generation;
+static bool reset_recovered;
+#endif
 static uint8_t record[RECORD_SIZE], plain[MAX_DATA], aad[HEADER_SIZE + NAME_SIZE];
 static char line[2 * MAX_DATA + 100];
 
@@ -283,6 +298,105 @@ static int init_blank(void)
 	return mount_existing();
 }
 
+#ifdef EF_LIFECYCLE
+static int generation_load(void)
+{
+	uint8_t state[4];
+	size_t n = 0;
+	psa_status_t status = psa_ps_get(GENERATION_UID, 0, sizeof(state), state, &n);
+	if (status == PSA_ERROR_DOES_NOT_EXIST) {
+		memset(state, 0, sizeof(state));
+		status = psa_ps_set(GENERATION_UID, sizeof(state), state, PSA_STORAGE_FLAG_NONE);
+		n = sizeof(state);
+	}
+	if (status != PSA_SUCCESS || n != sizeof(state)) return -EIO;
+	generation = sys_get_le32(state);
+	return 0;
+}
+
+static int generation_store(uint32_t value)
+{
+	uint8_t state[4];
+	sys_put_le32(value, state);
+	if (psa_ps_set(GENERATION_UID, sizeof(state), state, PSA_STORAGE_FLAG_NONE) != PSA_SUCCESS)
+		return -EIO;
+	generation = value;
+	return 0;
+}
+
+static int erase_lifecycle_partition(void)
+{
+	int rc = flash_area_erase(area, 0, area->fa_size);
+	if (rc) printk("DETAIL RESET_ERASE=%d\n", rc);
+	return rc;
+}
+
+static int destroy_lifecycle_secrets(void)
+{
+	psa_status_t key_status = psa_destroy_key(KEY_ID);
+	psa_status_t counter_status = psa_ps_remove(COUNTER_UID);
+	if (key_status != PSA_SUCCESS && key_status != PSA_ERROR_DOES_NOT_EXIST &&
+	    key_status != PSA_ERROR_INVALID_HANDLE) return -EIO;
+	if (counter_status != PSA_SUCCESS && counter_status != PSA_ERROR_DOES_NOT_EXIST) return -EIO;
+	key_ready = false;
+	counter = 0;
+	return 0;
+}
+
+/* A protected reset journal makes an interrupted reset resume on next boot.
+ * It covers only this example's key, counter and dedicated flash partition. */
+static int recover_pending_reset(void)
+{
+	uint8_t state[4];
+	size_t n = 0;
+	psa_status_t status = psa_ps_get(RESET_UID, 0, sizeof(state), state, &n);
+	if (status == PSA_ERROR_DOES_NOT_EXIST) return 0;
+	if (status != PSA_SUCCESS || n != sizeof(state)) return -EIO;
+	uint32_t next_generation = sys_get_le32(state);
+	int rc = destroy_lifecycle_secrets();
+	if (!rc) rc = erase_lifecycle_partition();
+	if (!rc) rc = generation_store(next_generation);
+	if (!rc && psa_ps_remove(RESET_UID) != PSA_SUCCESS) rc = -EIO;
+	if (!rc) reset_recovered = true;
+	return rc;
+}
+
+static int factory_reset(void)
+{
+	if (generation == UINT32_MAX) return -EOVERFLOW;
+	uint8_t state[4];
+	sys_put_le32(generation + 1, state);
+	if (psa_ps_set(RESET_UID, sizeof(state), state, PSA_STORAGE_FLAG_NONE) != PSA_SUCCESS)
+		return -EIO;
+	if (mounted) {
+		int rc = fs_unmount(&mountp);
+		if (rc) return rc;
+		mounted = false;
+	}
+	int rc = destroy_lifecycle_secrets();
+	if (!rc) rc = erase_lifecycle_partition();
+	if (!rc) rc = generation_store(generation + 1);
+	if (!rc) rc = key_init();
+	key_ready = rc == 0;
+	if (!rc) rc = fs_mkfs(FS_LITTLEFS, (uintptr_t)PARTITION_ID(encrypted_partition), &lfs, 0);
+	if (!rc) rc = mount_existing();
+	if (!rc && psa_ps_remove(RESET_UID) != PSA_SUCCESS) rc = -EIO;
+	if (!rc) printk("OK FACTORY_RESET generation=%u crypto_erased=1 partition_erased=1\n", generation);
+	return rc;
+}
+
+static int inject_record(const char *name, const char *encoded)
+{
+	size_t chars = strlen(encoded);
+	if (!chars || chars % 2 || chars > sizeof(record) * 2) return -EINVAL;
+	int n = unhex(encoded, record);
+	if (n < HEADER_SIZE + TAG_SIZE || n > RECORD_SIZE) return -EINVAL;
+	int rc = save(name, n, 0);
+	if (!rc) printk("OK INJECT bytes=%d test_only=1\n", n);
+	return rc;
+}
+#endif
+
 /* Fixed TEST KEY only, volatile and separate from all storage keys. Host checks
  * this result against Python cryptography, independently of firmware decrypt. */
 static int kat(void)
@@ -363,9 +477,13 @@ static int execute(char *text)
 		printk("OK BLANKS found=%u\n", found); return 0;
 	}
 	if (!strcmp(cmd, "info") && argc == 2) {
-		printk("OK INFO alg=%s bits=%d mounted=%d key=%d offset=0x%lx size=%lu max=%d counter=%llu\n",
+		printk("OK INFO alg=%s bits=%d mounted=%d key=%d offset=0x%lx size=%lu max=%d counter=%llu",
 			EF_NAME, EF_KEY_BITS, mounted, key_ready, (unsigned long)area->fa_off,
 			(unsigned long)area->fa_size, MAX_DATA, counter);
+		#ifdef EF_LIFECYCLE
+		printk(" generation=%u reset_recovered=%d", generation, reset_recovered);
+		#endif
+		printk("\n");
 		return 0;
 	}
 	if (!strcmp(cmd, "reboot") && argc == 2) {
@@ -373,6 +491,16 @@ static int execute(char *text)
 	}
 	if (!key_ready) return -EKEYREJECTED;
 	if (!strcmp(cmd, "kat") && argc == 2) return kat();
+	#ifdef EF_LIFECYCLE
+	if (!strcmp(cmd, "factory-reset") && argc == 3) {
+		if (strcmp(args[2], RESET_CONFIRMATION)) return -EACCES;
+		return factory_reset();
+	}
+	if (!strcmp(cmd, "inject") && argc == 4) {
+		if (!mounted || !valid_name(args[2])) return -EINVAL;
+		return inject_record(args[2], args[3]);
+	}
+	#endif
 	if (!strcmp(cmd, "init") && argc == 2) {
 		int rc = init_blank(); if (!rc) printk("OK INIT mounted=1\n"); return rc;
 	}
@@ -447,7 +575,13 @@ int main(void)
 		printk("FAIL FLASH_GEOMETRY\n"); return 0;
 	}
 	psa_status_t status = psa_crypto_init();
+	#ifdef EF_LIFECYCLE
+	rc = status == PSA_SUCCESS ? generation_load() : -EIO;
+	if (!rc) rc = recover_pending_reset();
+	if (!rc) rc = key_init();
+	#else
 	rc = status == PSA_SUCCESS ? key_init() : -EIO;
+	#endif
 	key_ready = rc == 0;
 	printk("BOOT EFS alg=%s crypto=%d key_rc=%d\n", EF_NAME, status, rc);
 	/* No implicit formatting, even when the mount fails. */
