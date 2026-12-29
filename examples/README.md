@@ -1,8 +1,10 @@
 # Standalone Zephyr examples
 
-Each example builds separately against the pinned Zephyr workspace from
-`firmware/scripts/setup_workspace.sh`. Each chapter documents its board target
-and hardware check.
+All 26 planned examples are present on `example/playground` and passed their
+recorded PSoC Edge E84 AI Kit tests within the scope of each example. Follow
+the chapter README for its Zephyr workspace, board target, and test procedure.
+
+## Tested examples
 
 - [001 Hello World](001_Hello_World/README.md) prints a boot greeting on the KitProg3 UART.
 - [002 LED Blink Serial Control](002_LED_Blink_Serial_Control/README.md) changes the LED blink state and period over UART.
@@ -30,3 +32,35 @@ and hardware check.
 - [026 Encrypted Sensor Logger](026_Encrypted_Sensor_Logger/README.md) records and verifies authenticated sensor data.
 - [027 Storage Resilience and Factory Reset](027_Storage_Resilience_Factory_Reset/README.md) verifies a dedicated encrypted storage reset.
 - [028 Secure BLE Pairing and Bonding](028_Secure_BLE_Pairing_Bonding/README.md) verifies encrypted NUS and persistent bonds.
+
+## Roadmap slots 007 and 008
+
+- **007 Magnetometer** is covered by the BMM350 I3C integration in
+  [020 Kalman Artificial Horizon](020_Kalman_Artificial_Horizon/README.md).
+  The board test verified live magnetometer operation.
+- **008 Radar** is covered by the FIFO and ADC acquisition tests in
+  [021 BGT60TR13C Radar](021_Radar_BGT60TR13C/README.md) and the continuous
+  inference and desktop numerical comparison in
+  [022 Radar AI Gestures](022_Radar_AI_Gestures/README.md).
+
+The total counts the 26 implemented example directories once.
+
+## Pending hardware checks
+
+- [ ] Visually confirm LED0 behavior in **002** and **006**. UART verified
+  the blink commands and one debounced SW1 event with a reported LED0 toggle.
+- [ ] Check sensor calibration and measurement accuracy in **003–005**.
+- [ ] Verify acoustic response and microphone channel identity in **009**.
+  Mono and stereo PCM buffer delivery passed.
+- [ ] Verify over-the-air discovery and NUS data exchange in **011**.
+  Chapter **028** separately passed encrypted loopback and bond reuse after reboot.
+- [ ] Check visible LCD output in **017–020**. Verify physical tilt response
+  in **019**, and mounting, orientation, and calibrated north heading in **020**.
+  The physical tap and LVGL click UART check already passed in **018**.
+- [ ] Measure classification accuracy with real human gestures in **022**.
+- [ ] Verify FCB behavior with deliberately corrupted records in **015**.
+- [ ] Run physical power-cut, full-capacity, and endurance tests on disposable
+  storage for **023–027**. Existing reboot tests used software resets.
+- [ ] Confirm the visible dashboard and physical RECORD and STOP + SAVE
+  controls in **026**. Run an extended soak on the imported build and
+  measure sample gaps.
