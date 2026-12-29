@@ -10,6 +10,7 @@ and hardware check.
 - [004 Environment Monitor](004_Environment_Monitor/README.md) reads temperature, humidity, and pressure over UART.
 - [005 IMU Motion Monitor](005_IMU_Motion_Monitor/README.md) reads BMI270 acceleration and angular velocity over UART.
 - [006 Button LED Event](006_Button_LED_Event/README.md) toggles LED0 on an SW1 press and reports the event over UART.
+- [009 PDM Microphone](009_PDM_Microphone/README.md) captures mono and stereo PCM on the onboard microphones.
 - [010 Wi-Fi SSID Scan](010_WiFi_SSID_Scan/README.md) lists nearby networks with their signal strength and channel.
 - [011 Bluetooth LE Advertiser](011_Bluetooth_LE_Advertiser/README.md) controls advertising and exposes Nordic UART Service.
 - [012 CM55 to CM33-NS PSA Mailbox Relay](012_CM55_CM33_IPC_Mailbox/README.md) verifies 100 ordered requests across the cores.
