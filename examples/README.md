@@ -58,8 +58,10 @@ The total counts the 26 implemented example directories once.
 - [x] **017**. All three demo text lines were visible and legible on the LCD.
 - [x] **018**. The LCD showed **Button clicked!** and the visible counter
   increased after a tap. UART recorded the touch and LVGL click.
-- [ ] Check visible LCD output in **019–020**. Verify physical tilt response
-  in **019**, and mounting, orientation, and calibrated north heading in **020**.
+- [x] **019**. The fluid animated on the LCD and moved toward the lowered side
+  during a physical tilt. UART recorded a 278 mg acceleration change.
+- [ ] **020**. Check visible LCD output, mounting, orientation, and calibrated
+  north heading.
 - [ ] Measure classification accuracy with real human gestures in **022**.
 - [ ] Verify FCB behavior with deliberately corrupted records in **015**.
 - [ ] Run physical power-cut, full-capacity, and endurance tests on disposable
