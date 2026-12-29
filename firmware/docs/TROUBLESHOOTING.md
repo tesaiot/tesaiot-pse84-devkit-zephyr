@@ -200,5 +200,7 @@ SUP=zephyr/boards/infineon/kit_pse84_ai/support
   -c 'reset init' -c 'flash write_image erase builds/cm33-nsr-wifi/zephyr/zephyr.hex' \
   -c 'reset init' -c 'flash write_image erase builds/cm33s-nslaunch/zephyr/zephyr.signed.hex' \
   -c 'reset run' -c shutdown
+# each image must report "wrote N bytes" with N above 0;
+# 0 means that openocd did not find qspi_config.cfg in $SUP: nothing was written.
 # then a physical POR to relight the panel.
 ```
