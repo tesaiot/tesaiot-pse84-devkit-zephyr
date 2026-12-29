@@ -47,8 +47,9 @@ The total counts the 26 implemented example directories once.
 
 ## Pending hardware checks
 
-- [ ] Visually confirm LED0 behavior in **002** and **006**. UART verified
-  the blink commands and one debounced SW1 event with a reported LED0 toggle.
+- [x] **002**. LED0 blinking was visually confirmed on the board.
+- [ ] **006**. Visually confirm that one SW1 press toggles LED0. UART verified
+  one debounced event with a reported LED0 toggle.
 - [ ] Check sensor calibration and measurement accuracy in **003–005**.
 - [ ] Verify acoustic response and microphone channel identity in **009**.
   Mono and stereo PCM buffer delivery passed.
