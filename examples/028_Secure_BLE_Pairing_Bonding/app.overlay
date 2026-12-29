@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Dedicated ZMS bond/settings area; read-only scan found it erased on the test board. */
+&flash0 {
+    partitions {
+        /delete-node/ storage@0;
+        storage_partition: storage@1f00000 {
+            compatible = "zephyr,mapped-partition";
+            label = "ble-bonds-028";
+            reg = <0x1f00000 0x100000>;
+        };
+    };
+};
