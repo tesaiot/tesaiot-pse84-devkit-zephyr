@@ -154,8 +154,10 @@ jobs:
           rc=0
           for d in builds/kit-s/zephyr builds/kit-nsr/zephyr builds/kit-m55/app_cm55/zephyr; do
             # Drop comments first: they hold source paths, and the checkout
-            # directory itself is named tesaiot-*.
-            if sed 's@/\*.*\*/@@g' "$d/zephyr.dts" | grep -qiE 'tesa,|tesaiot'; then
+            # directory itself is named tesaiot-*. tesa,ipc-seed is the one tesa,
+            # node that belongs to both boards: the radio image declares it, not
+            # the shield.
+            if sed -e 's@/\*.*\*/@@g' -e 's@"tesa,ipc-seed"@@g' "$d/zephyr.dts" | grep -iE 'tesa,|tesaiot'; then
               echo "::error::shield nodes reached the bare-kit devicetree: $d/zephyr.dts"
               rc=1
             fi
