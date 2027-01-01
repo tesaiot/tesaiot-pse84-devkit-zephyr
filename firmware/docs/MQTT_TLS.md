@@ -23,7 +23,7 @@ On the shell of the radio image, after Wi-Fi is connected:
 
 ```text
 bento ce ca                           then paste ca-root.pem, one certificate
-bento ce login <host> <device-id>     asks for the password, does not show it
+bento ce login <host> <device-id> [port]   asks for the password, does not show it
 bento ce status                       sensors and connection
 bento ce logout
 bento ce random                       checks the random source, see below

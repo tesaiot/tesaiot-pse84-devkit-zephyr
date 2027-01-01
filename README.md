@@ -96,6 +96,7 @@ but was last run on hardware with an earlier Zephyr version.
 | Dev Kit potentiometers, switches, RGB matrix | Works on hardware |
 | Wi-Fi scan and connect | Works on hardware. The first attempt after power-up can fail; it retries by itself. If it stops at "Not connected", connect again |
 | Saving the Wi-Fi password | **Not working.** Enter it again after each restart |
+| Sensor values to TESAIoT Community Edition, MQTT over TLS | Opt-in with `--ce-mqtt`. One short run on a Dev Kit: 4 messages confirmed by the server, a wrong CA certificate refused. The other steps are not recorded on a board yet. See [MQTT_TLS.md](firmware/docs/MQTT_TLS.md) |
 | Bluetooth LE | **Not working** |
 | OPTIGA Trust M (HSM page) | **Not working.** The page opens and says "NOT CONNECTED" |
 | BentoClaw page (bare kit) | Layout only, no data |
@@ -107,8 +108,8 @@ but was last run on hardware with an earlier Zephyr version.
 random numbers on the CM33 non-secure core, which runs Wi-Fi, come from a fixed
 seed and are predictable. The CM55 uses the hardware random number generator.
 A `--ce-mqtt` build is the exception: that core takes its seeds from the CM55's
-generator, and without them TLS is refused. The check on those seeds does not
-prove the quality of the random numbers
+generator, and without them TLS is refused (tested in simulation, not yet on a
+board). The check on those seeds does not prove the quality of the random numbers
 ([MQTT_TLS.md](firmware/docs/MQTT_TLS.md)). Secure boot checks the image format
 and hash only; no signing key is used.
 
@@ -240,6 +241,7 @@ Zephyr itself, we prefer to send it there so that every PSOC Edge user gets it.
 ## Documentation
 
 - [firmware/README.md](firmware/README.md): architecture, debugging, testing
+- [firmware/docs/MQTT_TLS.md](firmware/docs/MQTT_TLS.md): send sensor values to TESAIoT Community Edition over TLS
 - [firmware/docs/TROUBLESHOOTING.md](firmware/docs/TROUBLESHOOTING.md): when something goes wrong
 - [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md): Dev Kit pins and buses
 - [firmware/docs/UPSTREAM_ISSUES.md](firmware/docs/UPSTREAM_ISSUES.md): Zephyr issues this code works around
