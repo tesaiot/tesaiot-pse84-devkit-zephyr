@@ -96,7 +96,7 @@ but was last run on hardware with an earlier Zephyr version.
 | Dev Kit potentiometers, switches, RGB matrix | Works on hardware |
 | Wi-Fi scan and connect | Works on hardware. The first attempt after power-up can fail; it retries by itself. If it stops at "Not connected", connect again |
 | Saving the Wi-Fi password | **Not working.** Enter it again after each restart |
-| Sensor values to TESAIoT Community Edition, MQTT over TLS | Opt-in with `--ce-mqtt`. One short run on a Dev Kit: 4 messages confirmed by the server, a wrong CA certificate refused. The other steps are not recorded on a board yet. See [MQTT_TLS.md](firmware/docs/MQTT_TLS.md) |
+| Sensor values to TESAIoT Community Edition, MQTT over TLS | Opt-in with `--ce-mqtt`. One short run on a Dev Kit: 4 messages confirmed by the server, a wrong CA certificate refused. The other steps are not recorded on a board yet. See the [guide](docs/TESAIOT_CE_GUIDE.md) |
 | Bluetooth LE | **Not working** |
 | OPTIGA Trust M (HSM page) | **Not working.** The page opens and says "NOT CONNECTED" |
 | BentoClaw page (bare kit) | Layout only, no data |
@@ -241,7 +241,8 @@ Zephyr itself, we prefer to send it there so that every PSOC Edge user gets it.
 ## Documentation
 
 - [firmware/README.md](firmware/README.md): architecture, debugging, testing
-- [firmware/docs/MQTT_TLS.md](firmware/docs/MQTT_TLS.md): send sensor values to TESAIoT Community Edition over TLS
+- [docs/TESAIOT_CE_GUIDE.md](docs/TESAIOT_CE_GUIDE.md): send sensor values to TESAIoT Community Edition, step by step
+- [firmware/docs/MQTT_TLS.md](firmware/docs/MQTT_TLS.md): the same feature in detail, with its tests
 - [firmware/docs/TROUBLESHOOTING.md](firmware/docs/TROUBLESHOOTING.md): when something goes wrong
 - [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md): Dev Kit pins and buses
 - [firmware/docs/UPSTREAM_ISSUES.md](firmware/docs/UPSTREAM_ISSUES.md): Zephyr issues this code works around

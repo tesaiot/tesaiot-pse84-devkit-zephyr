@@ -93,7 +93,7 @@ TESAIoT Dev Kit ใช้ KIT_PSE84_AI เป็นแกน จึงต่อ�
 | ตัวต้านทานปรับค่า สวิตช์ และ RGB matrix บน Dev Kit | ใช้ได้บนบอร์ดจริง |
 | ค้นหาและเชื่อมต่อ Wi-Fi | ใช้ได้บนบอร์ดจริง ครั้งแรกหลังเปิดเครื่องอาจต่อไม่ติด ระบบจะลองใหม่เอง ถ้าขึ้น "Not connected" ให้กดเชื่อมต่ออีกครั้ง |
 | จำรหัสผ่าน Wi-Fi | **ยังใช้ไม่ได้** ต้องกรอกใหม่ทุกครั้งที่เปิดเครื่อง |
-| ส่งค่าเซนเซอร์เข้า TESAIoT Community Edition ด้วย MQTT ผ่าน TLS | เปิดใช้ด้วย `--ce-mqtt` ลองบน Dev Kit จริงสั้น ๆ หนึ่งรอบ เซิร์ฟเวอร์ยืนยัน 4 ข้อความ และบอร์ดไม่ต่อเมื่อใบรับรอง CA ผิด ขั้นตอนอื่นยังไม่มีผลบันทึกจากบอร์ดจริง ดู [MQTT_TLS.md](firmware/docs/MQTT_TLS.md) |
+| ส่งค่าเซนเซอร์เข้า TESAIoT Community Edition ด้วย MQTT ผ่าน TLS | เปิดใช้ด้วย `--ce-mqtt` ลองบน Dev Kit จริงสั้น ๆ หนึ่งรอบ เซิร์ฟเวอร์ยืนยัน 4 ข้อความ และบอร์ดไม่ต่อเมื่อใบรับรอง CA ผิด ขั้นตอนอื่นยังไม่มีผลบันทึกจากบอร์ดจริง ดู[คู่มือ](docs/TESAIOT_CE_GUIDE.th.md) |
 | Bluetooth LE | **ยังใช้ไม่ได้** |
 | OPTIGA Trust M (หน้า HSM) | **ยังใช้ไม่ได้** หน้าจอเปิดได้และแสดง "NOT CONNECTED" |
 | หน้า BentoClaw (บอร์ดเปล่า) | มีเฉพาะหน้าจอ ยังไม่มีข้อมูล |
@@ -231,7 +231,8 @@ docs/               หน้าเว็บของโครงการ
 ## เอกสาร (ภาษาอังกฤษ)
 
 - [firmware/README.md](firmware/README.md): สถาปัตยกรรม การดีบัก และการทดสอบ
-- [firmware/docs/MQTT_TLS.md](firmware/docs/MQTT_TLS.md): ส่งค่าเซนเซอร์เข้า TESAIoT Community Edition ผ่าน TLS
+- [docs/TESAIOT_CE_GUIDE.th.md](docs/TESAIOT_CE_GUIDE.th.md): ส่งค่าเซนเซอร์เข้า TESAIoT Community Edition ทีละขั้น (ภาษาไทย)
+- [firmware/docs/MQTT_TLS.md](firmware/docs/MQTT_TLS.md): รายละเอียดทางเทคนิคและการทดสอบ
 - [firmware/docs/TROUBLESHOOTING.md](firmware/docs/TROUBLESHOOTING.md): วิธีแก้เมื่อมีปัญหา
 - [firmware/docs/QWA309_HARDWARE_MAP.md](firmware/docs/QWA309_HARDWARE_MAP.md): ขาและบัสของ Dev Kit
 - [CONTRIBUTING.md](CONTRIBUTING.md): วิธีร่วมพัฒนา
